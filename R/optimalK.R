@@ -55,26 +55,22 @@ getFormattedK <- function(k) {
 getOptimalKValue <- function(stabData, qualData, k.range=NULL) {
   checkStabilityQualityData(stabData, qualData)
 
-  if (!is.null(k.range)) {
-    k.range.length = length(k.range)
-    if (k.range.length != 2) {
-      stop("k.range length must be 2")
-    }
-    k.min = k.range[1]
-    k.max = k.range[2]
-    checkKValue(k.min)
-    checkKValue(k.max)
-    if (k.max < k.min) {
-      stop("The first value of k.range cannot be greater than its second value")
-    } else if (k.min == k.max) {
-      stop("Range start point and end point are equals")
-    }
+  if (!is.null(k.range) && length(kRangeValues(k.range)) == 1) {
+    stop("Range start point and end point are equals")
   }
 
   stabDf = standardizeStabilityData(stabData, k.range)
   qualDf = standardizeQualityData(qualData, k.range)
 
   metrics = as.character(as.data.frame(assay(stabData))$Metric)
+  optimalKTable(stabDf, qualDf, metrics)
+}
+
+# The optimal k rule on its own: picks, for each metric, between the k with the
+# highest stability and the k with the highest quality.
+# stabDf, qualDf: metrics as row names, one column per k named k_<n>
+# (what standardizeStabilityData / standardizeQualityData return).
+optimalKTable <- function(stabDf, qualDf, metrics = rownames(stabDf)) {
   STABLE_CLASS = 0.75
 
   outputTable = as.data.frame(metrics)

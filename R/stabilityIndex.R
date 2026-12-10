@@ -142,14 +142,14 @@ stability <- function(data, k=5, bs=100, cbi="kmeans",
 
   checkKValue(k)
 
-  res <- runStabilityIndex(data, k.min=k, k.max=k, bs=bs, cbi=cbi, all_metrics=all_metrics,
+  res <- runStabilityIndex(data, k, bs=bs, cbi=cbi, all_metrics=all_metrics,
                            gold_standard=gold_standard, seed=seed, numCores=numCores, ...)
   stabilityDataFrame <- suppressWarnings(
-    runStabilityIndexTableRange(res, k.min=k, k.max=k))
+    runStabilityIndexTableRange(res, k))
 
   if (getImages == TRUE) {
     suppressWarnings(
-      runStabilityIndexK_IMG(res, bs, k.min = k, k.max = k))
+      runStabilityIndexK_IMG(res, bs, k, kLabel(k)))
   }
   se <- createSEList(stabilityDataFrame)
   return(se)
@@ -196,29 +196,19 @@ stability <- function(data, k=5, bs=100, cbi="kmeans",
 stabilityRange <- function(data, k.range=c(2,15), bs=100, cbi="kmeans",
                            getImages=FALSE, all_metrics=FALSE, seed=NULL,
                            gold_standard=NULL, numCores=1, ...) {
-  k.range.length = length(k.range)
-  if (k.range.length != 2) {
-    stop("k.range length must be 2")
-  }
-  k.min = k.range[1]
-  k.max = k.range[2]
-  checkKValue(k.min)
-  checkKValue(k.max)
-  if (k.max < k.min) {
-    stop("The first value of k.range cannot be greater than its second value")
-  }
+  ks <- kRangeValues(k.range)
   data <- assayAsDF(data)
 
-  res <- runStabilityIndex(data, k.min=k.min, k.max=k.max, bs=bs, cbi=cbi, all_metrics=all_metrics,
+  res <- runStabilityIndex(data, ks, bs=bs, cbi=cbi, all_metrics=all_metrics,
                            gold_standard=gold_standard, seed=seed, numCores=numCores, ...)
   stabilityDataFrame <- suppressWarnings(
-    runStabilityIndexTableRange(res, k.min=k.min, k.max=k.max))
+    runStabilityIndexTableRange(res, ks))
 
   if (getImages == TRUE) {
     suppressWarnings(
-      runStabilityIndexK_IMG(res, bs, k.min=k.min, k.max=k.max))
+      runStabilityIndexK_IMG(res, bs, ks, kLabel(ks)))
     suppressWarnings(
-      runStabilityIndexMetric_IMG(res, bs, k.min=k.min, k.max=k.max))
+      runStabilityIndexMetric_IMG(res, bs, ks, kLabel(ks)))
   }
   se <- createSEList(stabilityDataFrame)
   return(se)
@@ -262,29 +252,20 @@ stabilityRange <- function(data, k.range=c(2,15), bs=100, cbi="kmeans",
 stabilitySet <- function(data, k.set=c(2,3), bs=100, cbi="kmeans",
                          getImages=FALSE, all_metrics=FALSE, seed=NULL,
                          gold_standard=NULL, numCores=1, ...) {
-  k.set.length = length(k.set)
-  if (k.set.length == 0) {
-    stop("k.set list is empty")
-  } else if (k.set.length == 1) {
-    stop("k.set list contains only one element. For one K analysis use 'stability' method")
-  }
-  k.set = sort(k.set)
-  for (k in k.set) {
-    checkKValue(k)
-  }
+  ks <- kSetValues(k.set, "stability")
 
   data <- assayAsDF(data)
 
-  res <- runStabilityIndex(data, k.set = k.set, bs=bs, cbi=cbi, all_metrics=all_metrics,
+  res <- runStabilityIndex(data, ks, bs=bs, cbi=cbi, all_metrics=all_metrics,
                            gold_standard=gold_standard, seed=seed, numCores=numCores, ...)
   stabilityDataFrame <- suppressWarnings(
-    runStabilityIndexTableRange(res, k.set = k.set))
+    runStabilityIndexTableRange(res, ks))
 
   if (getImages == TRUE) {
     suppressWarnings(
-      runStabilityIndexK_IMG(res, bs, k.set = k.set))
+      runStabilityIndexK_IMG(res, bs, ks, kLabel(ks, set=TRUE)))
     suppressWarnings(
-      runStabilityIndexMetric_IMG(res, bs, k.set = k.set))
+      runStabilityIndexMetric_IMG(res, bs, ks, kLabel(ks, set=TRUE)))
   }
   se <- createSEList(stabilityDataFrame)
   return(se)
@@ -292,15 +273,12 @@ stabilitySet <- function(data, k.set=c(2,3), bs=100, cbi="kmeans",
 
 # Runs the stability analysis for every metric (or once, for all_metrics) and returns
 # list(names.metr, m.stab.global, m.stab.global.csv, e.stab.global). Serial when
-# numCores <= 1, otherwise parallel across metrics.
-runStabilityIndex <- function(data, k.min=NULL, k.max=NULL, bs,
-                              cbi, all_metrics, seed, k.set=NULL,
+# numCores <= 1, otherwise parallel across metrics. k.range: the k values to analyse.
+runStabilityIndex <- function(data, k.range, bs,
+                              cbi, all_metrics, seed,
                               gold_standard=NULL, numCores=1, ...) {
   if (is.null(seed)) {
     seed = pkg.env$seed
-  }
-  if (is.null(k.min) && is.null(k.max) && is.null(k.set)) {
-    stop("runStabilityIndex: All k parameters are null!")
   }
   if (!is.null(gold_standard)) {
     if (all_metrics==FALSE) {
@@ -317,12 +295,6 @@ runStabilityIndex <- function(data, k.min=NULL, k.max=NULL, bs,
   datos.bruto  <- data
   names.metr   <- names(datos.bruto)[-1]
 
-  if (!is.null(k.set)) {
-    k.range <- k.set; k.range.length <- length(k.set)
-  } else {
-    k.range <- k.min:k.max; k.range.length <- length(k.min:k.max) + 1
-  }
-
   num.metrics <- if (all_metrics) 1L else length(names.metr)
 
   resultados <- mapMetrics(num.metrics, .runStabilityForOneMetric,
@@ -335,7 +307,7 @@ runStabilityIndex <- function(data, k.min=NULL, k.max=NULL, bs,
 
   e.stab.global <- NULL
   for (j.k in k.range) {
-    e.stab.global[[j.k]] <- matrix(data=NA, nrow=k.range.length, ncol=1)
+    e.stab.global[[j.k]] <- matrix(data=NA, nrow=num.metrics, ncol=1)
     for (i.metr in seq_len(num.metrics)) {
       e.stab.global[[j.k]][i.metr] <- m.stab.global[[i.metr]][j.k]
     }
@@ -347,10 +319,7 @@ runStabilityIndex <- function(data, k.min=NULL, k.max=NULL, bs,
        e.stab.global     = e.stab.global)
 }
 
-runStabilityIndexTableRange <- function(res, k.min=NULL, k.max=NULL, k.set=NULL) {
-  if (is.null(k.min) && is.null(k.max) && is.null(k.set)) {
-    stop("runStabilityIndexTableRange: All k parameters are null!")
-  }
+runStabilityIndexTableRange <- function(res, k.range) {
   stabilityDataFrame = NULL
 
   m.stab.global = res$m.stab.global
@@ -368,16 +337,6 @@ runStabilityIndexTableRange <- function(res, k.min=NULL, k.max=NULL, k.set=NULL)
   measures["cluster_totss"]= c("Cluster_totss_k_")
   measures["cluster_tot.withinss"]= c("Cluster_tot.withinss_k_")
   measures["cluster_anova"]= c("Cluster_anova_k_")
-
-  k.range = NULL
-  k.range.length = NULL
-  if (!is.null(k.set)) {
-    k.range = k.set
-    k.range.length = length(k.set)
-  } else {
-    k.range = k.min:k.max
-    k.range.length = length(k.min:k.max)+1
-  }
 
   for (measure in names(measures)) {
     stabilityDataList = list()
@@ -423,10 +382,8 @@ runStabilityIndexTableRange <- function(res, k.min=NULL, k.max=NULL, k.set=NULL)
 }
 
 # Stability index per K value (x values = matrics)
-runStabilityIndexK_IMG <- function(res, bs, k.min = NULL, k.max = NULL, k.set = NULL) {
-  if (is.null(k.min) && is.null(k.max) && is.null(k.set)) {
-    stop("runStabilityIndexK_IMG: All k parameters are null!")
-  }
+# k.label: how the k values read in the title, from kLabel().
+runStabilityIndexK_IMG <- function(res, bs, k.range, k.label) {
   ancho=6
   alto=4
   escala=0.6
@@ -440,25 +397,9 @@ runStabilityIndexK_IMG <- function(res, bs, k.min = NULL, k.max = NULL, k.set = 
 
   colores <- c("black", "blue", "red", "darkgreen", "orange", "magenta", "gray")
   ltype <- c(1, 2, 3, 4, 3, 4, 6)
-  i.min=k.min
-  i.max=k.max
+  g.main = paste0(" St. Indices of the metrics for k in ", k.label)
 
-  k.range = NULL
-  k.range.length = NULL
-  g.main = NULL
-
-  if (!is.null(k.set)) {
-    k.range = k.set
-    k.range.length = length(k.set)
-    setAsStrList = paste(as.character(k.set),collapse=", ",sep="")
-    g.main=paste(" St. Indices of the metrics for k in {", setAsStrList, "}",sep="")
-  } else {
-    k.range = i.min:i.max
-    k.range.length = length(k.min:k.max)+1
-    g.main=paste(" St. Indices of the metrics for k in [", i.min, ",", i.max, "]",sep="")
-  }
-
-  stype <- c(1:k.range.length)
+  stype <- seq_along(k.range)
 
   e.stab.global = res$e.stab.global
   names.metr = res$names.metr
@@ -513,10 +454,7 @@ runStabilityIndexK_IMG <- function(res, bs, k.min = NULL, k.max = NULL, k.set = 
 }
 
 # Stability index per metric (x values = k range)
-runStabilityIndexMetric_IMG <- function(res, bs, k.min=NULL, k.max=NULL, k.set=NULL) {
-  if (is.null(k.min) && is.null(k.max) && is.null(k.set)) {
-    stop("runStabilityIndexMetric_IMG: All k parameters are null!")
-  }
+runStabilityIndexMetric_IMG <- function(res, bs, k.range, k.label) {
   ancho=6
   alto=4
   escala=0.9
@@ -535,15 +473,7 @@ runStabilityIndexMetric_IMG <- function(res, bs, k.min=NULL, k.max=NULL, k.set=N
   pchtype <- c(1, 2, 3, 4, 5, 5)
 
 
-  k.range = NULL
-  k.range.length = NULL
-  if (!is.null(k.set)) {
-    k.range = k.set
-    k.range.length = length(k.set)
-  } else {
-    k.range = k.min:k.max
-    k.range.length = length(k.min:k.max)
-  }
+  k.range.length = length(k.range)
 
   m.stab.global = res$m.stab.global
   names.metr = res$names.metr
@@ -556,14 +486,7 @@ runStabilityIndexMetric_IMG <- function(res, bs, k.min=NULL, k.max=NULL, k.set=N
     if (is.na(ymin) || ymin == Inf) {
       ymin = 0
     }
-    if (!is.null(k.set)) {
-      setAsStrList = paste(as.character(k.set),collapse=", ",sep="")
-      g.main=paste(" St. Indices of '", names.metr[i.metr], "' for k in {",
-                   setAsStrList,"}",sep="")
-    } else {
-      g.main=paste(" St. Indices of '", names.metr[i.metr], "' for k in [",
-                   k.min, ",", k.max,"]",sep="")
-    }
+    g.main = paste0(" St. Indices of '", names.metr[i.metr], "' for k in ", k.label)
     xnames=c(k.range)
     ynames="Global Stability Indices"
 

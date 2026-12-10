@@ -2,17 +2,7 @@ ATSC <- function(data, k.range=c(2,15), bs=100, cbi="clara",
                  max_alpha = 0.1,
                  L1=NULL, alpha=NULL, gold_standard=NULL,
                  seed=NULL, numCores=1, clusteringSparsity="kmeans") {
-  k.range.length = length(k.range)
-  if (k.range.length != 2) {
-    stop("k.range length must be 2")
-  }
-  k.min = k.range[1]
-  k.max = k.range[2]
-  checkKValue(k.min)
-  checkKValue(k.max)
-  if (k.max < k.min) {
-    stop("The first value of k.range cannot be greater than its second value")
-  }
+  kRangeValues(k.range)
   if (is.null(seed)) {
     seed = pkg.env$seed
   }
