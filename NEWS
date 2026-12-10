@@ -2,7 +2,8 @@ Changes in the development version (unreleased)
   + Bug fix: the F statistic in the 'cluster_anova' assay of stability(),
     stabilityRange() and stabilitySet() was computed with the number of metrics
     in place of the number of observations, which gave zero or negative values.
-    It is now the F of a one-way ANOVA of the data on the clusters.
+    It is now the F of a one-way ANOVA of the metric on the clusters (with
+    all_metrics = TRUE, the same ratio over all metrics together).
   + The 'cluster_centers', 'cluster_size', 'cluster_betweenss', 'cluster_totss',
     'cluster_tot.withinss' and 'cluster_anova' assays are now filled for every cbi.
     They were empty for all but "kmeans".
