@@ -7,12 +7,15 @@
 standardizeQualityData(qualData, k.range = NULL)
 }
 \arguments{
-\item{qualData}{Output object from \code{\link{qualityRange}}.}
+\item{qualData}{Output object from \code{\link{qualityRange}}, with either
+quality index.}
 
 \item{k.range}{Optional two-element integer vector to subset the k range.}
 }
 \value{
-A data frame with metrics as row names and k columns.
+A data frame with metrics as row names and k columns. The values are
+average silhouette widths, or Calinski-Harabasz indexes if \code{qualData}
+was computed with \code{quality_index = "ch"}.
 }
 \description{
 Transforms the output of \code{\link{qualityRange}} into a data frame

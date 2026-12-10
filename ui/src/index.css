@@ -60,6 +60,7 @@ button{font:inherit;color:inherit}
 .strip [aria-checked=true] .n{color:var(--gold);-webkit-text-stroke-color:var(--gold)}
 .strip .bar{display:block;width:60%;height:4px;margin-top:6px;background:rgba(169,184,245,.25);border-radius:2px;overflow:hidden}
 .strip .bar i{display:block;height:100%;background:var(--stroke)}
+.strip .bar + .bar{margin-top:3px}
 .strip [aria-checked=true] .bar i{background:var(--gold)}
 .strip .nwrap{position:relative;display:inline-block}
 .strip .best{position:absolute;top:2px;right:-10px;width:8px;height:8px;border-radius:50%;background:var(--gold)}

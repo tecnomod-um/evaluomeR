@@ -168,8 +168,8 @@ below are abbreviated — check the source for defaults.
 |----------|-------------|
 | `cleanDataset(dataset, correlation_threshold)` | Drop non-numeric and perfectly correlated columns; returns list(`dataset`, `R`) |
 | `PCASuitability(R, sig_level)` | Bartlett + KMO tests on a correlation matrix `R` |
-| `performPCA(dataset, ncp, scale, visualize)` | Run PCA and return transformed data |
-| `determineNumberOfFactors(dataset)` | Parallel analysis to determine factor count |
+| `performPCA(dataset, ncp, scale, visualize, seed)` | Run PCA and return transformed data |
+| `determineNumberOfFactors(dataset, seed)` | Parallel analysis to determine factor count |
 | `plotPCA_fviz_screeplot(pca_result, title)` | Scree plot from a PCA result |
 | `plotPCA_fviz_biplot(pca_result, title)` | Biplot from a PCA result |
 
@@ -311,8 +311,8 @@ A static React playground hosted alongside pkgdown on GitHub Pages.
 
 The UI opens with a full-screen intro whose background replays the Golub
 clustering (samples settle into the k=3 clusters, then an oval fades in around
-each). The explorer asks "how many groups?": pick k on a strip (bar = combined
-score, gold dot = recommended), read the verdict, see clusters or known labels
+each). The explorer asks "how many groups?": pick k on a strip (two bars = stability
+and silhouette, gold dot = recommended), read the verdict, see clusters or known labels
 on PC1/PC2, and compare stability, silhouette and ARI for every k in a table.
 Clusters are coded by shape as well as colour. State (dataset, k) is synced to
 the URL hash. Docs (`_pkgdown.yml`, `pkgdown/extra.css`) share the same
