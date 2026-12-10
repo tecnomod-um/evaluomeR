@@ -4,6 +4,33 @@ Changes in the development version (unreleased)
     the partition, and with it stability, quality and the optimal k, could
     depend on where that start landed. Results with "kmeans" change; pass
     runs = 1 to stability* or quality* to get the earlier ones.
+  + performPCA() and determineNumberOfFactors() take a 'seed' argument. Both
+    draw random numbers (the bootstrap that chooses the number of components,
+    and the PCA itself). The seed defaults to the package seed, so the same
+    data now gives the same components in every session. Before, the result
+    depended on the session's random numbers; set.seed(s) followed by
+    performPCA(x) gave what performPCA(x, seed = s) gives now.
+  + Functions that set a seed (stability*, ATSC, getMetricsRelevancy,
+    getRSKCL1Boundry, globalMetric, plotMetricsClusterComparison) now restore
+    the random number generator state they found, as quality* already did.
+    Calling them no longer resets the session's random numbers to that seed.
+    Their own results are unchanged. Steps that take no seed still draw from
+    the session as before: the random forest of globalMetric(PCA = FALSE) and
+    clusterbootWrapper(seed = NULL).
+  + standardizeQualityData() accepts the output of qualityRange() and
+    qualitySet() computed with quality_index = "ch" and returns the
+    Calinski-Harabasz values as a metrics x k table. It failed before.
+  + getOptimalKValue() with Calinski-Harabasz quality data now stops with a
+    message saying that its rule needs silhouette widths. Before, it reported
+    "Stability data and quality data have different k ranges".
+  + Bug fix: the F statistic in the 'cluster_anova' assay of stability(),
+    stabilityRange() and stabilitySet() was computed with the number of metrics
+    in place of the number of observations, which gave zero or negative values.
+    It is now the F of a one-way ANOVA of the metric on the clusters (with
+    all_metrics = TRUE, the same ratio over all metrics together).
+  + The 'cluster_centers', 'cluster_size', 'cluster_betweenss', 'cluster_totss',
+    'cluster_tot.withinss' and 'cluster_anova' assays are now filled for every cbi.
+    They were empty for all but "kmeans".
 
 Changes in version 1.8.3 (2026-12-10)
   + The repository moved to https://github.com/tecnomod-um/evaluomeR and the
