@@ -40,7 +40,7 @@ test_that("getMetricsRelevancy weighs only the metrics, reproducibly", {
 })
 
 test_that("annotateClustersByMetric gives each sample its cluster at the optimal k", {
-  scores <- evaluomeR:::.scoreKRange(rnaMetrics, k.range = c(2, 4), bs = 10, seed = 100)
+  scores <- .scoreKRange(rnaMetrics, k.range = c(2, 4), bs = 10, seed = 100)
   expect_equal(dim(scores$stab), c(2, 3))
   expect_named(scores$partitions$RIN, c("2", "3", "4"))
 

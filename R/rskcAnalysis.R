@@ -210,28 +210,6 @@ getRSKCL1Boundry <- function(df, k, clustering="kmeans", seed=NULL) {
   return (as.numeric(L1))
 }
 
-#' @title Computes best alpha using Robust and Sparse Clustering
-#' getRSKCAlpha
-#' @aliases getRSKCAlpha
-#' @description
-#' Computes the proportion of the cases to be trimmed in robust sparse K-means, 0 <= alpha <= 1, see \code{\link{RSKC}}.
-#'
-#' @param df Input data frame. The first column denotes the identifier of the
-#' evaluated individuals. The remaining columns contain the metrics used to
-#' evaluate the individuals. Rows with NA values will be ignored.
-#' @param k K value (number of clusters)
-#' @param L1 A single L1 bound on weights (the feature weights), see \code{\link{RSKC}}.
-#' @param max_alpha Maximum value of alpha,  iterating over seq(0, max_alpha, 0.05). Default is 0.1.
-#' @param seed Random seed to be used.
-#' @param numCores Number of cores to be used (>1 will use parallel processing)
-#'
-#' @return Best suitable alpha.
-#' @export
-#'
-#' @examples
-#' data("ontMetrics")
-#' alpha = getRSKCAlpha(ontMetrics, k=3, L1=2, seed=100)
-#'
 # Internal: stability and quality of the RSKC clustering with the i-th alpha.
 # Run for each alpha by mapMetrics (serially or on parallel workers).
 .rskcAlphaRun <- function(i, alpha_values, df, k, L1, seed) {
@@ -256,6 +234,28 @@ getRSKCL1Boundry <- function(df, k, clustering="kmeans", seed=NULL) {
                  alpha = alpha), class = "rskc_run")
 }
 
+#' @title Computes best alpha using Robust and Sparse Clustering
+#' getRSKCAlpha
+#' @aliases getRSKCAlpha
+#' @description
+#' Computes the proportion of the cases to be trimmed in robust sparse K-means, 0 <= alpha <= 1, see \code{\link{RSKC}}.
+#'
+#' @param df Input data frame. The first column denotes the identifier of the
+#' evaluated individuals. The remaining columns contain the metrics used to
+#' evaluate the individuals. Rows with NA values will be ignored.
+#' @param k K value (number of clusters)
+#' @param L1 A single L1 bound on weights (the feature weights), see \code{\link{RSKC}}.
+#' @param max_alpha Maximum value of alpha,  iterating over seq(0, max_alpha, 0.05). Default is 0.1.
+#' @param seed Random seed to be used.
+#' @param numCores Number of cores to be used (>1 will use parallel processing)
+#'
+#' @return Best suitable alpha.
+#' @export
+#'
+#' @examples
+#' data("ontMetrics")
+#' alpha = getRSKCAlpha(ontMetrics, k=3, L1=2, seed=100)
+#'
 getRSKCAlpha <- function(df, k, L1, max_alpha = 0.1, seed=NULL, numCores=1) {
   if (is.null(seed)) {
     seed = pkg.env$seed

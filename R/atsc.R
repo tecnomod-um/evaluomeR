@@ -12,7 +12,7 @@
   labels = as.data.frame(assay(stabRange$cluster_partition))
   ks = k.range[1]:k.range[2]
   partitions = lapply(seq_len(nrow(labels)), function(i) {
-    lapply(setNames(ks, ks), function(k) {
+    lapply(stats::setNames(ks, ks), function(k) {
       as.numeric(strsplit(as.character(labels[i, paste0("Cluster_partition_k_", k)]), ", ")[[1]])
     })
   })
