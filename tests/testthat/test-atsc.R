@@ -7,7 +7,11 @@ golub_pca <- function() {
 }
 
 test_that("ATSC finds k = 3 on golub and trims the reference rows", {
-  r <- ATSC(golub_pca(), alpha = 0.1, k.range = c(3, 10), cbi = "kmeans")
+  pca <- golub_pca()
+  set.seed(1); expected_draw <- runif(1)
+  set.seed(1)
+  r <- ATSC(pca, alpha = 0.1, k.range = c(3, 10), cbi = "kmeans")
+  expect_identical(runif(1), expected_draw) # the caller's RNG state is as it was
   expect_equal(r$optimalK, 3)
   expect_equal(r$trimmedRows, c(2, 17, 18, 25, 30, 31, 32, 35, 38, 69))
   expect_equal(nrow(r$trimmmedDataset), 72 - 10)

@@ -107,27 +107,35 @@ clusterbootWrapper <- function(data, B, bootmethod="boot",
 
 ######################################################
 #function
+#   localSeed(seed)
+#     Sets the seed for the calling function and puts the RNG state back as
+#     it was when that function exits, so the user's random numbers are not
+#     affected. With seed = NULL it only restores.
+
+localSeed <- function(seed, frame = parent.frame()) {
+  old <- get0(".Random.seed", envir = globalenv(), inherits = FALSE)
+  restore <- function() {
+    if (!is.null(old)) {
+      assign(".Random.seed", old, envir = globalenv())
+    } else if (exists(".Random.seed", envir = globalenv(), inherits = FALSE)) {
+      rm(".Random.seed", envir = globalenv())
+    }
+  }
+  # after = FALSE: if called more than once, the first saved state is restored last.
+  do.call(on.exit, list(as.call(list(restore)), add = TRUE, after = FALSE), envir = frame)
+  if (!is.null(seed)) set.seed(seed)
+}
+######################################################
+
+######################################################
+#function
 #   clusteringWrapper(data, cbi, krange, seed)
 #     Wrapper method for clustering without bootstrap functionality.
 
 clusteringWrapper <- function(data, cbi, krange, seed, ...) {
   cbiHelperResult = helperGetCBI(cbi, krange, ...)
 
-  if(exists(".Random.seed")){
-    # .Random.seed might not exist when launched as background job
-    # so only store and reset if it exists
-    old.seed <- .Random.seed
-  }
-
-  on.exit(
-    {
-      if(exists("old.seed")) {
-        .Random.seed <<- old.seed
-      }
-    }
-  )
-
-  if (!is.null(seed)) set.seed(seed)
+  localSeed(seed)
 
 
   #cat ("Using: ", cbi, "\n")

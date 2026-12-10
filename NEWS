@@ -1,4 +1,11 @@
 Changes in the development version (unreleased)
+  + Functions that set a seed (stability*, ATSC, getMetricsRelevancy,
+    getRSKCL1Boundry, globalMetric, plotMetricsClusterComparison) now restore
+    the random number generator state they found, as quality* already did.
+    Calling them no longer resets the session's random numbers to that seed.
+    Their own results are unchanged. Steps that take no seed still draw from
+    the session as before: the random forest of globalMetric(PCA = FALSE) and
+    clusterbootWrapper(seed = NULL).
   + standardizeQualityData() accepts the output of qualityRange() and
     qualitySet() computed with quality_index = "ch" and returns the
     Calinski-Harabasz values as a metrics x k table. It failed before.
