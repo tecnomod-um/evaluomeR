@@ -1,4 +1,10 @@
 Changes in the development version (unreleased)
+  + standardizeQualityData() accepts the output of qualityRange() and
+    qualitySet() computed with quality_index = "ch" and returns the
+    Calinski-Harabasz values as a metrics x k table. It failed before.
+  + getOptimalKValue() with Calinski-Harabasz quality data now stops with a
+    message saying that its rule needs silhouette widths. Before, it reported
+    "Stability data and quality data have different k ranges".
   + Bug fix: the F statistic in the 'cluster_anova' assay of stability(),
     stabilityRange() and stabilitySet() was computed with the number of metrics
     in place of the number of observations, which gave zero or negative values.
