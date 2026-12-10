@@ -316,7 +316,7 @@ score, gold dot = recommended), read the verdict, see clusters or known labels
 on PC1/PC2, and compare stability, silhouette and ARI for every k in a table.
 Clusters are coded by shape as well as colour. State (dataset, k) is synced to
 the URL hash. Docs (`_pkgdown.yml`, `pkgdown/extra.css`) share the same
-cobalt/gold style and the logo in `pkgdown/assets/logo.svg` (= `ui/public/favicon.svg`).
+cobalt/gold style and the logo in `man/figures/logo.svg` (= `ui/public/favicon.svg`; pkgdown copies it to the site root). The GitHub social preview / Open Graph card is `man/figures/card.png`, rendered from `tools/social-card.html`.
 
 ### Local UI development
 
