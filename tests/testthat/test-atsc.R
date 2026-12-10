@@ -1,9 +1,7 @@
-# performPCA runs an nFactors bootstrap that takes no seed and crashes for a
-# few RNG states on golub (e.g. set.seed(17)), so seed it here.
+# performPCA's nFactors bootstrap crashes for a few seeds on golub (e.g. 17).
 golub_pca <- function() {
   clean <- cleanDataset(golub, correlation_threshold = 1)
-  set.seed(100)
-  performPCA(clean$dataset)$dataset_ncp
+  performPCA(clean$dataset, seed = 100)$dataset_ncp
 }
 
 test_that("ATSC finds k = 3 on golub and trims the reference rows", {

@@ -199,11 +199,16 @@ PCASuitability <- function(R, sig_level = 0.05) {
 #' @param ncp An integer specifying the number of principal components to retain, default is 5.
 #' @param scale A boolean indicating whether to scale the data, default is TRUE.
 #' @param visualize Boolean. If TRUE, display a biplot of the PCA results (default FALSE).
+#' @param seed Positive integer. Seed for the random steps: the bootstrap that chooses
+#'             the number of components when \code{ncp} is NULL, and the PCA itself.
+#'             Defaults to the package seed, so the same data gives the same result.
 #'
 #' @return A list containing the PCA results, summary of eigenvalues, contributions, coordinates, and more.
 #'
 #' @export
-performPCA <- function(dataset, ncp = NULL, scale = TRUE, visualize = FALSE) {
+performPCA <- function(dataset, ncp = NULL, scale = TRUE, visualize = FALSE, seed = NULL) {
+  # Both the bootstrap that chooses ncp and the PCA itself draw random numbers.
+  localSeed(if (is.null(seed)) pkg.env$seed else seed)
 
   Description = dataset[[1]]
   if ("Description" %in% colnames(dataset)) {
@@ -213,7 +218,7 @@ performPCA <- function(dataset, ncp = NULL, scale = TRUE, visualize = FALSE) {
 
   if (is.null(ncp)) {
     message("Parameter 'npc' is null. Computing number of factors automatically:")
-    ncp = evaluomeR::determineNumberOfFactors(dataset)
+    ncp = numberOfFactors(dataset)
     message(paste0("Number of factors, 'ncp' used is: ", ncp))
   }
 
@@ -326,12 +331,20 @@ plotPCA_fviz_biplot <- function(pca_result, title=NULL) {
 #'
 #' @param dataset A data frame from which factors are to be extracted.
 #'                The function will ignore the "Description" column if it exists.
+#' @param seed Positive integer. Seed for the parallel analysis bootstrap. Defaults to
+#'             the package seed, so the same data gives the same result.
 #'
 #' @return An integer representing the number of factors to retain based on the
 #'         scree test results.
 #'
 #' @export
-determineNumberOfFactors <- function(dataset) {
+determineNumberOfFactors <- function(dataset, seed = NULL) {
+  localSeed(if (is.null(seed)) pkg.env$seed else seed)
+  numberOfFactors(dataset)
+}
+
+# Internal: the parallel analysis itself, drawing from the current RNG state.
+numberOfFactors <- function(dataset) {
   if ("Description" %in% colnames(dataset)) {
     dataset <- dataset[, !colnames(dataset) %in% "Description"]
   }

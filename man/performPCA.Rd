@@ -4,7 +4,7 @@
 \alias{performPCA}
 \title{Perform PCA}
 \usage{
-performPCA(dataset, ncp = NULL, scale = TRUE, visualize = FALSE)
+performPCA(dataset, ncp = NULL, scale = TRUE, visualize = FALSE, seed = NULL)
 }
 \arguments{
 \item{dataset}{A data frame to be analyzed via PCA.}
@@ -14,6 +14,10 @@ performPCA(dataset, ncp = NULL, scale = TRUE, visualize = FALSE)
 \item{scale}{A boolean indicating whether to scale the data, default is TRUE.}
 
 \item{visualize}{Boolean. If TRUE, display a biplot of the PCA results (default FALSE).}
+
+\item{seed}{Positive integer. Seed for the random steps: the bootstrap that chooses
+the number of components when \code{ncp} is NULL, and the PCA itself.
+Defaults to the package seed, so the same data gives the same result.}
 }
 \value{
 A list containing the PCA results, summary of eigenvalues, contributions, coordinates, and more.
