@@ -88,11 +88,9 @@ run_export <- function(dataset_name,
     k_col <- paste0("k_", k)
     avg_stab <- as.numeric(unlist(stab_std[index_metrics, k_col]))
     avg_sil  <- as.numeric(unlist(qual_std[index_metrics, k_col]))
-    composite <- avg_stab * avg_sil
     list(
       avgStability  = round(avg_stab, 6),
       avgSilhouette = round(avg_sil, 6),
-      composite     = round(composite, 6),
       ari           = ari_by_k[[as.character(k)]]
     )
   })

@@ -127,19 +127,19 @@ quality <- function(data, k=5, cbi="kmeans", getImages=FALSE,
   data <- assayAsDF(data)
   
   res <- suppressWarnings(
-    runQualityIndicesSilhouette(data, k.min = k, k.max = k, bs = 1, cbi = cbi, all_metrics = all_metrics,
+    runQualityIndicesSilhouette(data, k, bs = 1, cbi = cbi, all_metrics = all_metrics,
                                 seed = seed, quality_index = quality_index, numCores = numCores, ...))
   if (quality_index == "ch") {
     return(.buildQualityIndexFrame(k, res, quality_index))
   }
   silhouetteData <- suppressWarnings(
-    runSilhouetteTableRange(data, res, k.min = k, k.max = k))
+    runSilhouetteTableRange(data, res, k))
 
   if (getImages == TRUE) {
     suppressWarnings(
-      runQualityIndicesSilhouetteK_IMG(res, k.min = k, k.max = k))
+      runQualityIndicesSilhouetteK_IMG(res, k, kLabel(k)))
     suppressWarnings(
-      runQualityIndicesSilhouetteMetric_IMG(res, k.min = k, k.max = k))
+      runQualityIndicesSilhouetteMetric_IMG(res, k, kLabel(k)))
   }
   seList <- createSEList(silhouetteData)
   return(seList)
@@ -194,35 +194,25 @@ quality <- function(data, k=5, cbi="kmeans", getImages=FALSE,
 qualityRange <- function(data, k.range=c(3,5), cbi="kmeans", getImages=FALSE,
                          all_metrics=FALSE, seed=NULL, numCores=1, quality_index="silhouette",...) {
 
-  k.range.length = length(k.range)
-  if (k.range.length != 2) {
-    stop("k.range length must be 2")
-  }
-  k.min = k.range[1]
-  k.max = k.range[2]
-  checkKValue(k.min)
-  checkKValue(k.max)
-  if (k.max < k.min) {
-    stop("The first value of k.range cannot be greater than its second value")
-  }
+  ks <- kRangeValues(k.range)
 
   data <- assayAsDF(data)
 
   res <- suppressWarnings(
-    runQualityIndicesSilhouette(data, k.min = k.min, k.max = k.max, bs = 1, cbi = cbi, all_metrics = all_metrics,
+    runQualityIndicesSilhouette(data, ks, bs = 1, cbi = cbi, all_metrics = all_metrics,
                                 seed = seed, quality_index = quality_index, numCores = numCores, ...))
   if (quality_index == "ch") {
-    return(setNames(lapply(k.min:k.max, .buildQualityIndexFrame, res, quality_index),
-                    paste0("k=", k.min:k.max)))
+    return(setNames(lapply(ks, .buildQualityIndexFrame, res, quality_index),
+                    paste0("k=", ks)))
   }
   silhouetteData <- suppressWarnings(
-    runSilhouetteTableRange(data, res, k.min = k.min, k.max = k.max))
+    runSilhouetteTableRange(data, res, ks))
 
   if (getImages == TRUE) {
     suppressWarnings(
-      runQualityIndicesSilhouetteK_IMG(res, k.min = k.min, k.max = k.max))
+      runQualityIndicesSilhouetteK_IMG(res, ks, kLabel(ks)))
     suppressWarnings(
-      runQualityIndicesSilhouetteMetric_IMG(res, k.min = k.min, k.max = k.max))
+      runQualityIndicesSilhouetteMetric_IMG(res, ks, kLabel(ks)))
   }
   seList <- createSEList(silhouetteData)
   return(seList)
@@ -273,34 +263,25 @@ qualityRange <- function(data, k.range=c(3,5), cbi="kmeans", getImages=FALSE,
 qualitySet <- function(data, k.set=c(2,4), cbi="kmeans", all_metrics=FALSE,
                        getImages=FALSE, seed=NULL, numCores=1, quality_index="silhouette", ...) {
 
-  k.set.length = length(k.set)
-  if (k.set.length == 0) {
-    stop("k.set list is empty")
-  } else if (k.set.length == 1) {
-    stop("k.set list contains only one element. For one K analysis use 'quality' method")
-  }
-  k.set = sort(k.set)
-  for (k in k.set) {
-    checkKValue(k)
-  }
+  ks <- kSetValues(k.set, "quality")
 
   data <- assayAsDF(data)
 
   res <- suppressWarnings(
-    runQualityIndicesSilhouette(data, k.set = k.set, bs = 1, cbi = cbi, all_metrics = all_metrics,
+    runQualityIndicesSilhouette(data, ks, bs = 1, cbi = cbi, all_metrics = all_metrics,
                                 seed = seed, quality_index = quality_index, numCores = numCores, ...))
   if (quality_index == "ch") {
-    return(setNames(lapply(k.set, .buildQualityIndexFrame, res, quality_index),
-                    paste0("k=", k.set)))
+    return(setNames(lapply(ks, .buildQualityIndexFrame, res, quality_index),
+                    paste0("k=", ks)))
   }
   silhouetteData <- suppressWarnings(
-    runSilhouetteTableRange(data, res, k.set = k.set))
+    runSilhouetteTableRange(data, res, ks))
 
   if (getImages == TRUE) {
     suppressWarnings(
-      runQualityIndicesSilhouetteK_IMG(res, k.set=k.set))
+      runQualityIndicesSilhouetteK_IMG(res, ks, kLabel(ks, set=TRUE)))
     suppressWarnings(
-      runQualityIndicesSilhouetteMetric_IMG(res, k.set=k.set))
+      runQualityIndicesSilhouetteMetric_IMG(res, ks, kLabel(ks, set=TRUE)))
   }
   seList <- createSEList(silhouetteData)
   return(seList)
@@ -308,15 +289,12 @@ qualitySet <- function(data, k.set=c(2,4), cbi="kmeans", all_metrics=FALSE,
 
 # Runs the quality analysis for every metric (or once, for all_metrics) and returns
 # list(names.metr, names.index, m.global, e.global, estable). Serial when
-# numCores <= 1, otherwise parallel across metrics.
-runQualityIndicesSilhouette <- function(data, k.min=NULL, k.max=NULL, bs,
-                                        cbi, all_metrics, seed=NULL, k.set=NULL,
+# numCores <= 1, otherwise parallel across metrics. k.range: the k values to analyse.
+runQualityIndicesSilhouette <- function(data, k.range, bs,
+                                        cbi, all_metrics, seed=NULL,
                                         quality_index="silhouette", numCores=1, ...) {
   if (is.null(seed)) {
     seed = pkg.env$seed
-  }
-  if (is.null(k.min) && is.null(k.max) && is.null(k.set)) {
-    stop("runQualityIndicesSilhouette: All k parameters are null!")
   }
 
   if (quality_index == "silhouette"){
@@ -335,11 +313,8 @@ runQualityIndicesSilhouette <- function(data, k.min=NULL, k.max=NULL, bs,
   datos.bruto <- data
   names.metr  <- names(datos.bruto)[-1]
 
-  if (!is.null(k.set)) {
-    k.range <- k.set; k.range.length <- length(k.set); nrow <- max(k.set)
-  } else {
-    k.range <- k.min:k.max; k.range.length <- length(k.min:k.max) + 1; nrow <- k.max
-  }
+  k.range.length <- length(k.range)
+  nrow <- max(k.range)
 
   num.metrics <- if (all_metrics) 1L else length(names.metr)
 
@@ -374,10 +349,8 @@ runQualityIndicesSilhouette <- function(data, k.min=NULL, k.max=NULL, bs,
 }
 
 # Silhouette width per k (x values = metrics)
-runQualityIndicesSilhouetteK_IMG <- function(res, k.min=NULL, k.max=NULL, k.set=NULL) {
-  if (is.null(k.min) && is.null(k.max) && is.null(k.set)) {
-    stop("runQualityIndicesSilhouetteK_IMG: All k parameters are null!")
-  }
+# k.label: how the k values read in the title, from kLabel().
+runQualityIndicesSilhouetteK_IMG <- function(res, k.range, k.label) {
   ancho=6
   alto=4
   escala=0.75
@@ -392,8 +365,6 @@ runQualityIndicesSilhouetteK_IMG <- function(res, k.min=NULL, k.max=NULL, k.set=
   e.mat.global=e.global
 
   names.index = res$names.index
-  i.min=1
-  i.max=k.max-(k.min-1)
   leg.g = NULL
   names.metr = res$names.metr
   x=seq(1,length(names.metr))
@@ -403,20 +374,9 @@ runQualityIndicesSilhouetteK_IMG <- function(res, k.min=NULL, k.max=NULL, k.set=
   #Pattern: QualityIndices_K_2, ..., QualityIndices_K_N
   figurename="QualityIndices_K_"
 
-  i.min=k.min
-  i.max=k.max
-  k.range = NULL
-  k.range.length = NULL
-  if (!is.null(k.set)) {
-    k.range = k.set
-    k.range.length = length(k.set)
-  } else {
-    k.range = i.min:i.max
-    k.range.length = length(i.min:i.max)+1
-  }
   margins <- par(mar=c(5,5,3,3))
   on.exit(par(margins))
-  stype <- c(1:k.range.length)
+  stype <- seq_along(k.range)
   metrics_length = length(names.metr)
   num_metrics_plot = 19
   num_iterations = round(metrics_length/num_metrics_plot)
@@ -432,12 +392,7 @@ runQualityIndicesSilhouetteK_IMG <- function(res, k.min=NULL, k.max=NULL, k.set=
       rangeEnd = metrics_length
     }
     new_xnames = x.name[rangeStart:rangeEnd]
-    if (!is.null(k.set)) {
-      setAsStrList = paste(as.character(k.set),collapse=", ",sep="")
-      g.main=paste(" Qual. Indices of the metrics for k in {", setAsStrList, "}",sep="")
-    } else {
-      g.main=paste(" Qual. Indices of the metrics for k in [", i.min, ",", i.max, "]",sep="")
-    }
+    g.main = paste0(" Qual. Indices of the metrics for k in ", k.label)
 
     for (m.g in k.range) {
       c.max=dim(e.mat.global[[m.g]])[2]
@@ -483,10 +438,7 @@ runQualityIndicesSilhouetteK_IMG <- function(res, k.min=NULL, k.max=NULL, k.set=
 }
 
 # Silhouette width per metric (x values = k range)
-runQualityIndicesSilhouetteMetric_IMG <- function(res, k.min=NULL, k.max=NULL, k.set=NULL) {
-  if (is.null(k.min) && is.null(k.max) && is.null(k.set)) {
-    stop("runQualityIndicesSilhouetteMetric_IMG: All k parameters are null!")
-  }
+runQualityIndicesSilhouetteMetric_IMG <- function(res, k.range, k.label) {
 
   ancho=6
   alto=4
@@ -505,21 +457,6 @@ runQualityIndicesSilhouetteMetric_IMG <- function(res, k.min=NULL, k.max=NULL, k
   y.label="Silhouette avg. width"
   #Pattern: QualityIndices__MetricX, ..., QualityIndices__MetricN
   figurename="QualityIndices_"
-
-  i.min=k.min
-  i.max=k.max
-
-  k.range = NULL
-  k.range.length = NULL
-
-  if (!is.null(k.set)) {
-    k.range = k.set
-    k.range.length = length(k.set)
-    x=k.set
-  } else {
-    k.range = i.min:i.max
-    k.range.length = length(i.min:i.max)+1
-  }
 
   x=c(k.range)
   x.name=as.character(k.range)
@@ -547,13 +484,7 @@ runQualityIndicesSilhouetteMetric_IMG <- function(res, k.min=NULL, k.max=NULL, k
     t.linea=seq(1,c.max)
     t.color=rep("black",c.max)
 
-    if (!is.null(k.set)) {
-      setAsStrList = paste(as.character(k.set),collapse=", ",sep="")
-      g.main=paste(" Qual. Indices of '", names.metr[m.g], "' for k in {", setAsStrList, "}",sep="")
-    } else {
-      g.main=paste(" Qual. Indices of '", names.metr[m.g], "' for k in [",
-                   i.min, ",", i.max,"]",sep="")
-    }
+    g.main = paste0(" Qual. Indices of '", names.metr[m.g], "' for k in ", k.label)
 
     y=cur.k.width
     y.name=names.index[1]
@@ -571,11 +502,7 @@ runQualityIndicesSilhouetteMetric_IMG <- function(res, k.min=NULL, k.max=NULL, k
   }
 }
 
-runSilhouetteTableRange <- function(data, res, k.min=NULL, k.max=NULL, k.set=NULL) {
-  if (is.null(k.min) && is.null(k.max) && is.null(k.set)) {
-    stop("runSilhouetteTableRange: All k parameters are null!")
-  }
-
+runSilhouetteTableRange <- function(data, res, k.range) {
   getHeader <- function(k) {
     silhouetteData$header <- list("Metric")
     for (i in 1:k) {
@@ -599,18 +526,7 @@ runSilhouetteTableRange <- function(data, res, k.min=NULL, k.max=NULL, k.set=NUL
   datos.bruto = data
 
   estable = res$estable
-  k.min = k.min
-  k.max = k.max
-
-  k.range = NULL
-  k.range.length = NULL
-  if (!is.null(k.set)) {
-    k.range = k.set
-    k.range.length = length(k.set)
-  } else {
-    k.range = k.min:k.max
-    k.range.length = length(k.min:k.max)+1
-  }
+  k.range.length = length(k.range)
 
   onto.matrix=matrix(data=NA, nrow=length(datos.bruto[,1]), ncol=(length(names.metr)+1))
   onto.matrix[,1]=as.character(datos.bruto[,1])
@@ -627,7 +543,7 @@ runSilhouetteTableRange <- function(data, res, k.min=NULL, k.max=NULL, k.set=NUL
     rownames(silhouetteData[[k]]) <- NULL
     silhouetteDataIndex[k] = 1
   }
-  # estable object stores names.metr * length(k.min:k.max) entries
+  # estable object stores names.metr * length(k.range) entries
   for (i.metr in 1:estableLength) {
 
     cur.metr = as.integer(abs(i.metr-(names.metrLength*offset)))
