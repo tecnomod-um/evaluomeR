@@ -53,6 +53,12 @@ getFormattedK <- function(k) {
 #'
 #'
 getOptimalKValue <- function(stabData, qualData, k.range=NULL) {
+  if (isCHData(qualData)) {
+    stop("getOptimalKValue needs silhouette widths: its rule compares quality with fixed ",
+         "thresholds, and the Calinski-Harabasz index has no fixed scale. ",
+         "Run qualityRange with quality_index = \"silhouette\", or compare the ",
+         "Calinski-Harabasz values across k with standardizeQualityData.")
+  }
   checkStabilityQualityData(stabData, qualData)
 
   if (!is.null(k.range) && length(kRangeValues(k.range)) == 1) {
@@ -314,6 +320,13 @@ plotMetricsClusterComparison <- function(data, k.vector1, k.vector2=NULL, seed=N
   } #end for i.metr
 }
 
+# TRUE for the output of qualityRange / qualitySet with quality_index = "ch":
+# a list of data frames (Metric, CH) named "k=<n>", not an ExperimentList.
+isCHData <- function(qualData) {
+  is.list(qualData) && !is.data.frame(qualData) && length(qualData) > 0 &&
+    all(vapply(qualData, function(d) is.data.frame(d) && "CH" %in% names(d), logical(1)))
+}
+
 checkStabilityQualityData <- function(stabData, qualData) {
   stabDf = assay(stabData) # Getting first assay, which is 'stabData$stability_mean'
   lengthStabDf = length(colnames(stabDf)[-1])
@@ -346,13 +359,28 @@ checkStabilityQualityData <- function(stabData, qualData) {
 #' with metrics as row names and one column per k value, suitable as input
 #' for \code{\link{getOptimalKValue}}.
 #'
-#' @param qualData Output object from \code{\link{qualityRange}}.
+#' @param qualData Output object from \code{\link{qualityRange}}, with either
+#' quality index.
 #' @param k.range Optional two-element integer vector to subset the k range.
 #'
-#' @return A data frame with metrics as row names and k columns.
+#' @return A data frame with metrics as row names and k columns. The values are
+#' average silhouette widths, or Calinski-Harabasz indexes if \code{qualData}
+#' was computed with \code{quality_index = "ch"}.
 #'
 #' @export
 standardizeQualityData <- function(qualData, k.range=NULL) {
+  if (isCHData(qualData)) {
+    ks = as.numeric(sub("^k=", "", names(qualData)))
+    if (!is.null(k.range) && (k.range[1] < min(ks) || k.range[2] > max(ks))) {
+      stop("Input k.range [", k.range[1], ", ", k.range[2], "] is not a subset of range [",
+           min(ks), ", ", max(ks), "]")
+    }
+    keep = if (is.null(k.range)) rep(TRUE, length(ks)) else ks >= k.range[1] & ks <= k.range[2]
+    qualDf = as.data.frame(lapply(qualData[keep], function(d) d$CH))
+    colnames(qualDf) = paste0("k_", ks[keep])
+    rownames(qualDf) = qualData[[1]]$Metric
+    return(qualDf)
+  }
   lengthQuality = length(qualData)
   qualRangeStart = getFormattedK(names(qualData)[1])
   qualRangeEnd = getFormattedK(names(qualData)[lengthQuality])

@@ -32,6 +32,25 @@ test_that("Calinski-Harabasz index matches reference values", {
   expect_length(chr, 2)
 })
 
+test_that("Calinski-Harabasz output standardizes to a metrics x k table", {
+  chr <- qualityRange(ontMetrics, k.range = c(2, 4), quality_index = "ch", seed = 100)
+  tab <- standardizeQualityData(chr)
+  expect_named(tab, c("k_2", "k_3", "k_4"))
+  expect_equal(rownames(tab), chr[["k=2"]]$Metric)
+  expect_equal(tab$k_3, chr[["k=3"]]$CH)
+  expect_equal(tab["ANOnto", "k_3"], 319.846916590098, tolerance = 1e-8)
+  expect_named(standardizeQualityData(chr, k.range = c(3, 4)), c("k_3", "k_4"))
+  expect_error(standardizeQualityData(chr, k.range = c(2, 6)), "not a subset of range \\[2, 4\\]")
+  expect_named(standardizeQualityData(qualitySet(ontMetrics, k.set = c(2, 4), quality_index = "ch", seed = 100)),
+               c("k_2", "k_4"))
+})
+
+test_that("getOptimalKValue says why it cannot use Calinski-Harabasz output", {
+  s <- stabilityRange(rnaMetrics, k.range = c(2, 3), bs = 5, seed = 100)
+  chr <- qualityRange(rnaMetrics, k.range = c(2, 3), quality_index = "ch", seed = 100)
+  expect_error(getOptimalKValue(s, chr), "needs silhouette widths")
+})
+
 test_that("RSKC quality runs with all metrics merged", {
   q <- qualityRange(ontMetrics, k.range = c(3, 3), seed = 13007, all_metrics = TRUE,
                     cbi = "rskc", L1 = 2, alpha = 0)
