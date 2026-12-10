@@ -4,7 +4,16 @@
 \alias{clusterbootWrapper}
 \title{Wrapper for clusterboot functionality}
 \usage{
-clusterbootWrapper(data, B, bootmethod = "boot", cbi, krange, gold_standard, seed, ...)
+clusterbootWrapper(
+  data,
+  B,
+  bootmethod = "boot",
+  cbi,
+  krange,
+  gold_standard,
+  seed,
+  ...
+)
 }
 \arguments{
 \item{data}{A numeric data frame or matrix.}

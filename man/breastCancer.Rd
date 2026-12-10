@@ -4,6 +4,9 @@
 \name{breastCancer}
 \alias{breastCancer}
 \title{Dataset: Breast cancer gene expression metrics}
+\format{
+An object of class \code{data.frame} with 569 rows and 32 columns.
+}
 \usage{
 data("breastCancer")
 }

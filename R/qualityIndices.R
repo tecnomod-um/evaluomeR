@@ -104,9 +104,7 @@
 #' }
 #'
 #' @inheritParams stability
-#' @param quality_index String indicating quality index to be computed, options are either
-#' "silhouette" (default) or "ch" (Calinski-Harabasz). The latter is recommended only for complementary
-#' analysis and for comparison between optimal k values
+#' @param quality_index String indicating quality index to be computed: "silhouette" (default) or "ch" (Calinski-Harabasz).
 #'
 #' @return A \code{\link{SummarizedExperiment}} containing the silhouette width measurements and
 #' cluster sizes for cluster \code{k}.
@@ -173,9 +171,7 @@ quality <- function(data, k=5, cbi="kmeans", getImages=FALSE,
 #' The first value \code{k.range[1]} is considered as the lower bound of the range,
 #' whilst the second one, \code{k.range[2]}, as the higher. Both values must be
 #' contained in [2,15] range.
-#' @param quality_index String indicating quality index to be computed, options are either
-#' "silhouette" (default) or "ch" (Calinski-Harabasz). The latter is recommended only for complementary
-#' analysis and for comparison between optimal k values
+#' @param quality_index String indicating quality index to be computed: "silhouette" (default) or "ch" (Calinski-Harabasz).
 #'
 #' @return A list of \code{\link{SummarizedExperiment}} containing the silhouette width measurements and
 #' cluster sizes from \code{k.range[1]} to \code{k.range[2]}. The position on the list matches
@@ -244,9 +240,7 @@ qualityRange <- function(data, k.range=c(3,5), cbi="kmeans", getImages=FALSE,
 #' @inheritParams stability
 #' @param k.set A list of integer values of \code{k}, as in c(2,4,8).
 #' The values must be contained in [2,15] range.
-#' @param quality_index String indicating quality index to be computed, options are either
-#' "silhouette" (default) or "ch" (Calinski-Harabasz). The latter is recommended only for complementary
-#' analysis and for comparison between optimal k values
+#' @param quality_index String indicating quality index to be computed: "silhouette" (default) or "ch" (Calinski-Harabasz).
 #'
 #' @return A list of \code{\link{SummarizedExperiment}} containing the silhouette width measurements and
 #' cluster sizes from \code{k.set}.

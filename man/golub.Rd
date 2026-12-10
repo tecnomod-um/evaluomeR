@@ -4,6 +4,9 @@
 \name{golub}
 \alias{golub}
 \title{Dataset: Golub leukemia gene expression metrics}
+\format{
+An object of class \code{data.frame} with 72 rows and 102 columns.
+}
 \usage{
 data("golub")
 }
