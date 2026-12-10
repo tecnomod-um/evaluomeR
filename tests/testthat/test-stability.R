@@ -76,3 +76,22 @@ test_that("seeded functions leave the caller's RNG state as it was", {
   on.exit(dev.off())
   expect_identical(next_draw(plotMetricsClusterComparison(rnaMetrics, k.vector1 = 3)), expected)
 })
+
+test_that("a session with no RNG state yet is left without one", {
+  old <- get0(".Random.seed", envir = globalenv(), inherits = FALSE)
+  on.exit(if (!is.null(old)) assign(".Random.seed", old, envir = globalenv()))
+  if (!is.null(old)) rm(".Random.seed", envir = globalenv())
+  stability(rnaMetrics, k = 2, bs = 5)
+  expect_false(exists(".Random.seed", envir = globalenv(), inherits = FALSE))
+})
+
+test_that("an unseeded bootstrap draws from the caller's stream and leaves it advanced", {
+  x <- as.data.frame(SummarizedExperiment::assay(rnaMetrics))[c("RIN", "DegFact")]
+  boot <- function() clusterbootWrapper(data = x, B = 20, bootmethod = "boot", cbi = "kmeans",
+                                        krange = 3, seed = NULL, gold_standard = NULL)$bootmean
+  set.seed(1)
+  first <- boot()
+  expect_false(identical(boot(), first)) # a second run is a new replicate, not a replay
+  set.seed(1)
+  expect_identical(boot(), first)        # and the caller's own seed still decides the result
+})

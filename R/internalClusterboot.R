@@ -644,7 +644,8 @@ clusterboot <- function(data,B=100,
             se = sum(x<=y, na.rm=TRUE),
             le = sum(x>=y, na.rm=TRUE))
 
-  localSeed(seed)
+  # Unseeded runs draw from the caller's stream and must leave it advanced.
+  if (!is.null(seed)) localSeed(seed)
   # Avoid bootstrap if gold standard classification is set
   if (!is.null(gold_standard)) {
     return(compare_with_gold_standard(data = data, gold_standard = gold_standard,
