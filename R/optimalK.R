@@ -203,6 +203,7 @@ plotMetricsClusterComparison <- function(data, k.vector1, k.vector2=NULL, seed=N
   if (is.null(seed)) {
     seed = pkg.env$seed
   }
+  localSeed(NULL) # the set.seed calls below are undone when this function exits
   if (identical(k.vector1, k.vector2)) {
     stop("k.vector1 and k.vector2 are identical")
   }

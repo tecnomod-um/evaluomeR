@@ -644,9 +644,7 @@ clusterboot <- function(data,B=100,
             se = sum(x<=y, na.rm=TRUE),
             le = sum(x>=y, na.rm=TRUE))
 
-  if (!is.null(seed)) {
-    set.seed(seed)
-  }
+  localSeed(seed)
   # Avoid bootstrap if gold standard classification is set
   if (!is.null(gold_standard)) {
     return(compare_with_gold_standard(data = data, gold_standard = gold_standard,

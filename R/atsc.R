@@ -51,7 +51,7 @@ ATSC <- function(data, k.range=c(2,15), bs=100, cbi="clara",
   message(paste0("\tUsing L1 '", L1, "' and alpha '", alpha, "'"))
 
   message("Running Trimmed & Sparse Clustering algorithm")
-  set.seed(seed)
+  localSeed(seed)
   rskcOut = RSKC(data[, !colnames(data) %in% "Description"], L1=L1, alpha=alpha, ncl=optimalK)
   data_trimmed = data
   trimmedRows = c()

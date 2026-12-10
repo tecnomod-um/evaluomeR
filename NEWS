@@ -1,3 +1,10 @@
+Changes in the development version (unreleased)
+  + Functions that set a seed (stability*, ATSC, getMetricsRelevancy,
+    getRSKCL1Boundry, globalMetric, plotMetricsClusterComparison) now restore
+    the random number generator state they found, as quality* already did.
+    Calling them no longer changes the random numbers drawn afterwards in the
+    session. Their own results are unchanged.
+
 Changes in version 1.8.3 (2026-12-10)
   + The repository moved to https://github.com/tecnomod-um/evaluomeR and the
     documentation to https://tecnomod-um.github.io/evaluomeR/. Old GitHub links

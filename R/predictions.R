@@ -47,21 +47,13 @@ metrics_randomforest <- function(data) {
 # - criterion: criterio utilizado para seleccionar el mejor modelo. Admite los valores "BIC" y "AIC".
 
 flemixModel = function(data, seed, k.range, nrep, criterion){
-  old.seed = .Random.seed
-  on.exit( { .Random.seed = old.seed } )
-
   model = list()
   nComponents = length(data)
   for (i in 1:nComponents){
     model[[i]] = FLXMRglm(data[,i]~.)
   }
 
-  if (!is.null(seed)) {
-    set.seed(as.integer(seed)) #seed
-  } else {
-    # Default seed
-    set.seed(pkg.env$seed)
-  }
+  localSeed(if (is.null(seed)) pkg.env$seed else as.integer(seed))
 
   mixtures = stepFlexmix(~ 1, data = data, k = k.range, nrep = nrep, model = model)
   mixture_best = getModel(mixtures, criterion)
