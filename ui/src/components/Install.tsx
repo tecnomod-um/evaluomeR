@@ -26,8 +26,8 @@ export function Install() {
             <div>
               <p>evaluomeR takes a table of samples by metrics, resamples it, and scores every k for stability and separation.</p>
               <div className="links">
-                <a href="https://neobernad.github.io/evaluomeR/articles/manual.html">Read the manual</a>
-                <a href="https://github.com/neobernad/evaluomeR">GitHub</a>
+                <a href="https://tecnomod-um.github.io/evaluomeR/articles/manual.html">Read the manual</a>
+                <a href="https://github.com/tecnomod-um/evaluomeR">GitHub</a>
               </div>
             </div>
             <div>{SNIPPETS.map((t) => <Code key={t} text={t} />)}</div>

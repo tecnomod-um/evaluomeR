@@ -89,7 +89,7 @@ export function Intro({ data }: { data: DemoData }) {
             Open playground
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7" /></svg>
           </a>
-          <a className="btn ghost" href="https://neobernad.github.io/evaluomeR/">
+          <a className="btn ghost" href="https://tecnomod-um.github.io/evaluomeR/">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z" /></svg>
             Read docs
           </a>

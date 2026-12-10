@@ -40,7 +40,7 @@ Runs `testL1_clustering.R`, `testPCA.R` and `testCH_index.R` from
 **Triggers:** push to `main`, `master`, or `develop`; manual dispatch.
 
 Builds the documentation site (and demo SPA) on every trigger. **Deploy** to
-GitHub Pages at https://neobernad.github.io/evaluomeR/ runs only on push to
+GitHub Pages at https://tecnomod-um.github.io/evaluomeR/ runs only on push to
 `main` or `master` — `develop` validates the build but does not publish
 (must match the `github-pages` environment branch protection).
 
@@ -60,7 +60,7 @@ R CMD build . && R CMD check evaluomeR_*.tar.gz
 ## Badge
 
 ```markdown
-[![R-CMD-check](https://github.com/neobernad/evaluomeR/actions/workflows/test.yaml/badge.svg)](https://github.com/neobernad/evaluomeR/actions/workflows/test.yaml)
+[![R-CMD-check](https://github.com/tecnomod-um/evaluomeR/actions/workflows/test.yaml/badge.svg)](https://github.com/tecnomod-um/evaluomeR/actions/workflows/test.yaml)
 ```
 
 ## Related files
