@@ -1,6 +1,23 @@
 # Reference values come from the package with the seeds given. A change in
 # them means the bootstrap or clustering changed, not just a refactor.
 
+test_that("k.range and k.set are validated, with the same messages for stability and quality", {
+  expect_error(stabilityRange(rnaMetrics, k.range = c(4, 2)), "cannot be greater than its second value")
+  expect_error(qualityRange(rnaMetrics, k.range = c(2, 3, 4)), "k.range length must be 2")
+  expect_error(qualityRange(rnaMetrics, k.range = c(1, 3)), "k value (1) is not in range [2,15]", fixed = TRUE)
+  expect_error(stabilitySet(rnaMetrics, k.set = 3), "use 'stability' method")
+  expect_error(qualitySet(rnaMetrics, k.set = 3), "use 'quality' method")
+  # A set is sorted before it is checked: the lowest invalid k is reported, and NA is dropped.
+  expect_error(stabilitySet(rnaMetrics, k.set = c(20, 1)), "k value (1) is not in range [2,15]", fixed = TRUE)
+  expect_equal(evaluomeR:::kSetValues(c(4, NA, 2), "stability"), c(2, 4))
+})
+
+test_that("plot titles name a range as [min,max] and a set as {a, b}", {
+  expect_equal(evaluomeR:::kLabel(2:5), "[2,5]")
+  expect_equal(evaluomeR:::kLabel(3), "[3,3]")
+  expect_equal(evaluomeR:::kLabel(c(2, 4), set = TRUE), "{2, 4}")
+})
+
 test_that("stabilityRange matches reference values on rnaMetrics", {
   s <- stabilityRange(rnaMetrics, k.range = c(2, 4), bs = 20, seed = 13606)
   expect_equal(val(s, "RIN", "Mean_stability_k_2"), 0.825833333333333, tolerance = 1e-8)

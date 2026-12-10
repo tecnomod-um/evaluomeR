@@ -108,6 +108,12 @@ checkDirectory <- function(path) {
   return(path)
 }
 
+sample.range <- function(x) {diff(range(x))}
+sample.min <- function(x) {min(x)}
+
+# Convenience: extract the first assay of a SummarizedExperiment as a data frame
+assayAsDF <- function(data) as.data.frame(assay(data))
+
 # Validates a k.range (two k values in [2,15], lowest first) and returns every k in it.
 kRangeValues <- function(k.range) {
   if (length(k.range) != 2) {
@@ -129,22 +135,17 @@ kSetValues <- function(k.set, oneK) {
   } else if (length(k.set) == 1) {
     stop("k.set list contains only one element. For one K analysis use '", oneK, "' method")
   }
+  k.set <- sort(k.set)
   for (k in k.set) {
     checkKValue(k)
   }
-  sort(k.set)
+  k.set
 }
 
 # How the analysed k values read in a plot title: "[2,5]" for a range, "{2, 4}" for a set.
 kLabel <- function(ks, set=FALSE) {
   if (set) paste0("{", paste(ks, collapse=", "), "}") else paste0("[", min(ks), ",", max(ks), "]")
 }
-
-sample.range <- function(x) {diff(range(x))}
-sample.min <- function(x) {min(x)}
-
-# Convenience: extract the first assay of a SummarizedExperiment as a data frame
-assayAsDF <- function(data) as.data.frame(assay(data))
 
 # data: One dataframe, thus one assay
 createSE <- function(data) {
