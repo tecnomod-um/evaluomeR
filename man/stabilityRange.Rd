@@ -49,7 +49,9 @@ Only applicable if parameter 'all_metrics' is set to TRUE.}
 
 \item{numCores}{Number of cores to be used (>1 will use parallel processing).}
 
-\item{...}{Additional arguments passed to internal clustering functions.}
+\item{...}{Additional arguments passed to internal clustering functions. With
+\code{cbi = "kmeans"}, \code{runs} is the number of random starts per k (default 25;
+the partition with the lowest within-cluster sum of squares is kept).}
 }
 \value{
 A \code{\link{ExperimentList}} containing the stability and cluster measurements

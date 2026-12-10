@@ -1,3 +1,10 @@
+Changes in the development version (unreleased)
+  + cbi = "kmeans" now runs 25 random starts per k and keeps the partition
+    with the lowest within-cluster sum of squares. It used a single start, so
+    the partition, and with it stability, quality and the optimal k, could
+    depend on where that start landed. Results with "kmeans" change; pass
+    runs = 1 to stability* or quality* to get the earlier ones.
+
 Changes in version 1.8.3 (2026-12-10)
   + The repository moved to https://github.com/tecnomod-um/evaluomeR and the
     documentation to https://tecnomod-um.github.io/evaluomeR/. Old GitHub links

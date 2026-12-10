@@ -42,7 +42,9 @@ The method used in 'hclust' CBI is "ward.D2".}
 
 \item{quality_index}{String indicating quality index to be computed: "silhouette" (default) or "ch" (Calinski-Harabasz).}
 
-\item{...}{Additional arguments passed to internal clustering functions.}
+\item{...}{Additional arguments passed to internal clustering functions. With
+\code{cbi = "kmeans"}, \code{runs} is the number of random starts per k (default 25;
+the partition with the lowest within-cluster sum of squares is kept).}
 }
 \value{
 A \code{\link{SummarizedExperiment}} containing the silhouette width measurements and
