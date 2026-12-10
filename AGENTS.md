@@ -168,8 +168,8 @@ below are abbreviated — check the source for defaults.
 |----------|-------------|
 | `cleanDataset(dataset, correlation_threshold)` | Drop non-numeric and perfectly correlated columns; returns list(`dataset`, `R`) |
 | `PCASuitability(R, sig_level)` | Bartlett + KMO tests on a correlation matrix `R` |
-| `performPCA(dataset, ncp, scale, visualize)` | Run PCA and return transformed data |
-| `determineNumberOfFactors(dataset)` | Parallel analysis to determine factor count |
+| `performPCA(dataset, ncp, scale, visualize, seed)` | Run PCA and return transformed data |
+| `determineNumberOfFactors(dataset, seed)` | Parallel analysis to determine factor count |
 | `plotPCA_fviz_screeplot(pca_result, title)` | Scree plot from a PCA result |
 | `plotPCA_fviz_biplot(pca_result, title)` | Biplot from a PCA result |
 

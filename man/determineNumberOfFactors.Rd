@@ -4,11 +4,14 @@
 \alias{determineNumberOfFactors}
 \title{Determine Number of Factors}
 \usage{
-determineNumberOfFactors(dataset)
+determineNumberOfFactors(dataset, seed = NULL)
 }
 \arguments{
 \item{dataset}{A data frame from which factors are to be extracted.
 The function will ignore the "Description" column if it exists.}
+
+\item{seed}{Positive integer. Seed for the parallel analysis bootstrap. Defaults to
+the package seed, so the same data gives the same result.}
 }
 \value{
 An integer representing the number of factors to retain based on the

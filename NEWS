@@ -1,4 +1,10 @@
 Changes in the development version (unreleased)
+  + performPCA() and determineNumberOfFactors() take a 'seed' argument. Both
+    draw random numbers (the bootstrap that chooses the number of components,
+    and the PCA itself). The seed defaults to the package seed, so the same
+    data now gives the same components in every session. Before, the result
+    depended on the session's random numbers; set.seed(s) followed by
+    performPCA(x) gave what performPCA(x, seed = s) gives now.
   + Functions that set a seed (stability*, ATSC, getMetricsRelevancy,
     getRSKCL1Boundry, globalMetric, plotMetricsClusterComparison) now restore
     the random number generator state they found, as quality* already did.
