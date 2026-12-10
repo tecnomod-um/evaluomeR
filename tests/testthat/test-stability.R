@@ -150,8 +150,8 @@ test_that("a session with no RNG state yet is left without one", {
 test_that("an unseeded bootstrap draws from the caller's stream and leaves it advanced", {
   x <- as.data.frame(SummarizedExperiment::assay(rnaMetrics))[c("RIN", "DegFact")]
   boot <- function() clusterbootWrapper(data = x, B = 20, bootmethod = "boot", cbi = "kmeans",
-                                        krange = 3, seed = NULL, gold_standard = NULL)$bootmean
-  set.seed(1)
+                                        krange = 4, seed = NULL, gold_standard = NULL)$bootmean
+  set.seed(1) # k = 4: with 25 k-means starts, k = 3 scores 1 on every resample of this data
   first <- boot()
   expect_false(identical(boot(), first)) # a second run is a new replicate, not a replay
   set.seed(1)
