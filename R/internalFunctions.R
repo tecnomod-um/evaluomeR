@@ -79,25 +79,8 @@ boot.cluster <- function(data, nk=5, B=10, seed=NULL, prnt=FALSE) {
 
 ######################################################
 #function
-#   clusterStats(data, partition)
-#     Centers, sizes and sums of squares of a partition, named as in a
-#     kmeans result. Computed from the data, so they exist for every CBI.
-
-clusterStats <- function(data, partition) {
-  x <- as.matrix(data)
-  size <- as.vector(table(partition))
-  centers <- rowsum(x, partition) / size
-  totss <- sum(scale(x, scale = FALSE)^2)
-  tot.withinss <- sum((x - centers[as.character(partition), , drop = FALSE])^2)
-  list(centers = centers, size = size, totss = totss,
-       tot.withinss = tot.withinss, betweenss = totss - tot.withinss)
-}
-######################################################
-
-######################################################
-#function
-#   fAnova(clusterResult, k, n)
-#     Custom anova computation: F function. n: number of observations.
+#   fAnova(clusterResult, k, num.elements)
+#     Custom anova computation: F function.
 
 fAnova <- function(clusterResult, k, n) {
   #cat("k: ", k, "\n")
@@ -111,6 +94,23 @@ fAnova <- function(clusterResult, k, n) {
   #("r: ", (clusterResult$betweenss/(k-1))/((clusterResult$tot.withinss)/(n-k)), "\n")
 
   return ((clusterResult$betweenss/(k-1))/((clusterResult$tot.withinss)/(n-k)))
+}
+######################################################
+
+######################################################
+#function
+#   clusterStats(data, partition)
+#     Centers, sizes and sums of squares of a partition, named as in a
+#     kmeans result. Computed from the data, so they exist for every CBI.
+
+clusterStats <- function(data, partition) {
+  x <- as.matrix(data)
+  size <- as.vector(table(partition))
+  centers <- rowsum(x, partition) / size
+  totss <- sum(scale(x, scale = FALSE)^2)
+  tot.withinss <- sum((x - centers[as.character(partition), , drop = FALSE])^2)
+  list(centers = centers, size = size, totss = totss,
+       tot.withinss = tot.withinss, betweenss = totss - tot.withinss)
 }
 ######################################################
 
