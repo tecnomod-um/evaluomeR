@@ -116,9 +116,7 @@
 #' @param gold_standard Numeric vector. A vector of clusters from a gold standard classification, e.g. c(1,2,1,1,2).
 #' Only applicable if parameter 'all_metrics' is set to TRUE.
 #' @param numCores Number of cores to be used (>1 will use parallel processing).
-#' @param ... Additional arguments passed to internal clustering functions. With
-#' \code{cbi = "kmeans"}, \code{runs} is the number of random starts per k (default 25;
-#' the partition with the lowest within-cluster sum of squares is kept).
+#' @param ... Additional arguments passed to internal clustering functions.
 #'
 #' @return A \code{\link{ExperimentList}} containing the stability and cluster measurements
 #'  for k clusters.

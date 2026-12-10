@@ -20,29 +20,18 @@ test_that("plot titles name a range as [min,max] and a set as {a, b}", {
 
 test_that("stabilityRange matches reference values on rnaMetrics", {
   s <- stabilityRange(rnaMetrics, k.range = c(2, 4), bs = 20, seed = 13606)
-  expect_equal(val(s, "RIN", "Mean_stability_k_2"), 0.904672619047619, tolerance = 1e-8)
-  expect_equal(val(s, "RIN", "Mean_stability_k_3"), 0.817222222222222, tolerance = 1e-8)
-  expect_equal(val(s, "RIN", "Mean_stability_k_4"), 0.818184523809524, tolerance = 1e-8)
-  expect_equal(val(s, "DegFact", "Mean_stability_k_2"), 0.782678571428571, tolerance = 1e-8)
-  expect_equal(val(s, "DegFact", "Mean_stability_k_3"), 0.975, tolerance = 1e-8)
-  expect_equal(val(s, "DegFact", "Mean_stability_k_4"), 0.752291666666667, tolerance = 1e-8)
-})
-
-test_that("k-means keeps the best of several starts, and runs = 1 gives one start", {
-  x <- as.data.frame(SummarizedExperiment::assay(ontMetrics))[, -1]
-  wss <- function(seed, ...) {
-    part <- clusteringWrapper(x, cbi = "kmeans", krange = 4, seed = seed, ...)$partition
-    sum(apply(x, 2, function(col) tapply(col, part, function(v) sum((v - mean(v))^2))))
-  }
-  one <- vapply(1:8, wss, numeric(1), runs = 1)
-  expect_gt(length(unique(round(one, 6))), 1)   # single starts land in different optima
-  expect_lte(wss(13606), min(one) + 1e-8)       # the default is at least as good as the best of them
+  expect_equal(val(s, "RIN", "Mean_stability_k_2"), 0.825833333333333, tolerance = 1e-8)
+  expect_equal(val(s, "RIN", "Mean_stability_k_3"), 0.778412698412698, tolerance = 1e-8)
+  expect_equal(val(s, "RIN", "Mean_stability_k_4"), 0.69625, tolerance = 1e-8)
+  expect_equal(val(s, "DegFact", "Mean_stability_k_2"), 0.955595238095238, tolerance = 1e-8)
+  expect_equal(val(s, "DegFact", "Mean_stability_k_3"), 0.977777777777778, tolerance = 1e-8)
+  expect_equal(val(s, "DegFact", "Mean_stability_k_4"), 0.820833333333333, tolerance = 1e-8)
 })
 
 test_that("stability for one k equals the same k inside stabilityRange", {
   s <- stability(rnaMetrics, k = 4, bs = 20, seed = 13606)
-  expect_equal(val(s, "RIN", "Mean_stability_k_4"), 0.818184523809524, tolerance = 1e-8)
-  expect_equal(val(s, "DegFact", "Mean_stability_k_4"), 0.752291666666667, tolerance = 1e-8)
+  expect_equal(val(s, "RIN", "Mean_stability_k_4"), 0.69625, tolerance = 1e-8)
+  expect_equal(val(s, "DegFact", "Mean_stability_k_4"), 0.820833333333333, tolerance = 1e-8)
 })
 
 test_that("stabilitySet returns one stability column per k", {
@@ -62,7 +51,7 @@ test_that("all_metrics stability equals clusterbootWrapper on the same data", {
 })
 
 test_that("every supported CBI gives its reference stability", {
-  expected <- c(kmeans = 0.847738095238095, clara = 0.897261904761905,
+  expected <- c(kmeans = 0.807202380952381, clara = 0.897261904761905,
                 clara_pam = 0.849047619047619, hclust = 0.813630952380952,
                 pamk = 0.897261904761905, pamk_pam = 0.849047619047619)
   for (cbi in names(expected)) {
@@ -120,7 +109,7 @@ test_that("a two-class gold standard gives ARI per k on breastCancer", {
   s <- stabilityRange(breastCancer[, -2], k.range = c(2, 3), bs = 10, all_metrics = TRUE,
                       seed = 100, gold_standard = gs)
   ari <- standardizeStabilityData(s, k.range = c(2, 3))
-  expect_equal(unlist(ari["all_metrics", ]), c(k_2 = 0.491424536224555, k_3 = 0.523576785304142),
+  expect_equal(unlist(ari["all_metrics", ]), c(k_2 = 0.491424536224555, k_3 = 0.541206168253931),
                tolerance = 1e-8)
 })
 
@@ -150,8 +139,8 @@ test_that("a session with no RNG state yet is left without one", {
 test_that("an unseeded bootstrap draws from the caller's stream and leaves it advanced", {
   x <- as.data.frame(SummarizedExperiment::assay(rnaMetrics))[c("RIN", "DegFact")]
   boot <- function() clusterbootWrapper(data = x, B = 20, bootmethod = "boot", cbi = "kmeans",
-                                        krange = 4, seed = NULL, gold_standard = NULL)$bootmean
-  set.seed(1) # k = 4: with 25 k-means starts, k = 3 scores 1 on every resample of this data
+                                        krange = 3, seed = NULL, gold_standard = NULL)$bootmean
+  set.seed(1)
   first <- boot()
   expect_false(identical(boot(), first)) # a second run is a new replicate, not a replay
   set.seed(1)

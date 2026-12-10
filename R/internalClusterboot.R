@@ -129,9 +129,7 @@ kmeansruns <- function(data,krange=2:10,criterion="ch",
   out
 }
 
-# runs: random starts per k, keeping the one with the lowest within-cluster sum of
-# squares. One start can settle in a poor local optimum, so the default is 25.
-kmeansCBI <- function(data,krange,k=NULL,scaling=FALSE,runs=25,criterion="ch",...){
+kmeansCBI <- function(data,krange,k=NULL,scaling=FALSE,runs=1,criterion="ch",...){
   if (!is.null(k)) krange <- k
   #print(paste0("k is ", krange))
   if(!identical(scaling,FALSE))

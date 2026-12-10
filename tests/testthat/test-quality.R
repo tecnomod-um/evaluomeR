@@ -12,9 +12,9 @@ test_that("qualityRange matches reference values and getDataQualityRange picks a
   q2 <- getDataQualityRange(qr, 2)
   q4 <- getDataQualityRange(qr, 4)
   expect_equal(val(q2, "RIN", "Avg_Silhouette_Width"), 0.608402004052639, tolerance = 1e-8)
-  expect_equal(val(q2, "DegFact", "Avg_Silhouette_Width"), 0.630803897532146, tolerance = 1e-8)
-  expect_equal(val(q4, "RIN", "Avg_Silhouette_Width"), 0.635093047647393, tolerance = 1e-8)
-  expect_equal(val(q4, "DegFact", "Avg_Silhouette_Width"), 0.674002076712286, tolerance = 1e-8)
+  expect_equal(val(q2, "DegFact", "Avg_Silhouette_Width"), 0.666587617027136, tolerance = 1e-8)
+  expect_equal(val(q4, "RIN", "Avg_Silhouette_Width"), 0.463905611516569, tolerance = 1e-8)
+  expect_equal(val(q4, "DegFact", "Avg_Silhouette_Width"), 0.634170498361632, tolerance = 1e-8)
 })
 
 test_that("qualitySet returns one entry per k", {
@@ -25,7 +25,7 @@ test_that("qualitySet returns one entry per k", {
 test_that("Calinski-Harabasz index matches reference values", {
   ch <- quality(ontMetrics, k = 3, quality_index = "ch", seed = 100)
   expect_equal(nrow(ch), 19)
-  expect_equal(mean(ch$CH), 800.442707011774, tolerance = 1e-8)
+  expect_equal(mean(ch$CH), 796.444197458028, tolerance = 1e-8)
   expect_equal(ch$CH[ch$Metric == "ANOnto"], 319.846916590098, tolerance = 1e-8)
 
   chr <- qualityRange(ontMetrics, k.range = c(2, 3), quality_index = "ch", seed = 100)

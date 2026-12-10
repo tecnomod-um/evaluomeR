@@ -1,9 +1,4 @@
 Changes in the development version (unreleased)
-  + cbi = "kmeans" now runs 25 random starts per k and keeps the partition
-    with the lowest within-cluster sum of squares. It used a single start, so
-    the partition, and with it stability, quality and the optimal k, could
-    depend on where that start landed. Results with "kmeans" change; pass
-    runs = 1 to stability* or quality* to get the earlier ones.
   + performPCA() and determineNumberOfFactors() take a 'seed' argument. Both
     draw random numbers (the bootstrap that chooses the number of components,
     and the PCA itself). The seed defaults to the package seed, so the same
