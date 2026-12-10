@@ -1,7 +1,7 @@
 Package: evaluomeR
 Type: Package
 Title: Evaluation of Bioinformatics Metrics
-URL: https://github.com/neobernad/evaluomeR, https://neobernad.github.io/evaluomeR/, https://neobernad.github.io/evaluomeR/app/
+URL: https://github.com/tecnomod-um/evaluomeR, https://tecnomod-um.github.io/evaluomeR/, https://tecnomod-um.github.io/evaluomeR/app/
 Version: 1.8.2
 Authors@R: c(
     person("José Antonio", "Bernabé-Díaz", email = "joseantonio.bernabe1@um.es", role = c("aut", "cre")),
@@ -11,7 +11,7 @@ Authors@R: c(
     person("Astrid", "Duque-Ramos", email = "asdur02@gmail.com", role = "aut"),
     person("Jesualdo Tomás", "Fernández-Breis", email = "jfernand@um.es", role = "aut")
     )
-BugReports: https://github.com/neobernad/evaluomeR/issues
+BugReports: https://github.com/tecnomod-um/evaluomeR/issues
 Description: Evaluating the reliability of your own metrics 
     and the measurements done on your own datasets by 
     analysing the stability and goodness of the classifications 

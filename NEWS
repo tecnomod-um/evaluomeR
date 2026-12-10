@@ -1,3 +1,8 @@
+Changes in the development version (unreleased)
+  + The repository moved to https://github.com/tecnomod-um/evaluomeR and the
+    documentation to https://tecnomod-um.github.io/evaluomeR/. Old GitHub links
+    redirect; install with devtools::install_github("tecnomod-um/evaluomeR").
+
 Changes in version 1.8.2 (2026-11-02)
   + Bug fix: with numCores > 1, arguments passed through '...' (e.g. 'L1',
     'alpha' for cbi = "rskc") that are variables in the user's session no longer

@@ -408,7 +408,7 @@ plotMetricsViolin(rnaMetrics)
 ## Contact ##
 
 The source code is available at **github**. For bug/error reports please refer
-to evaluomeR github issues [https://github.com/neobernad/evaluomeR/issues](https://github.com/neobernad/evaluomeR/issues).
+to evaluomeR github issues [https://github.com/tecnomod-um/evaluomeR/issues](https://github.com/tecnomod-um/evaluomeR/issues).
 
 ## License ##
 
