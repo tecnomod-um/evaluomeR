@@ -105,17 +105,24 @@ export function Explorer({ datasets }: { datasets: Dataset[] }) {
   const best = Math.max(...ks.map((v) => S[v].composite))
   const ari = (v: number) => (S[v].ari ?? NaN).toFixed(2)
   // The recommended k is the most stable k, the best separated k, or both: say which, from the scores.
+  // Compared by value, so a tie counts as winning and nothing false is said about a k that only ties.
+  const stab = (v: number) => S[v].avgStability, sil = (v: number) => S[v].avgSilhouette
   const top = (f: (v: number) => number) => ks.reduce((a, b) => (f(b) > f(a) ? b : a))
-  const stablest = top((v) => S[v].avgStability), sharpest = top((v) => S[v].avgSilhouette)
-  const lead = o === stablest && o === sharpest ? 'Most stable under resampling and best separated'
-    : o === sharpest ? 'Best separated' : 'Most stable under resampling'
-  const rival = o === stablest ? sharpest : stablest // the k that wins the other score, if not o
+  const oStab = stab(o) >= stab(top(stab)), oSil = sil(o) >= sil(top(sil))
+  const lead = oStab && oSil ? 'Most stable under resampling and best separated'
+    : oSil ? 'Best separated' : oStab ? 'Most stable under resampling' : 'The balance evaluomeR picks'
+  // When it wins one score only, name the k that wins the other.
+  const rival = oSil && !oStab ? ` (k = ${top(stab)} is more stable)`
+    : oStab && !oSil ? ` (k = ${top(sil)} is better separated)` : ''
+  const known = s.ari != null ? `, and it matches the known labels with an adjusted Rand index of ${ari(k)}` : ''
   const verdict = k === o
     ? <>{k} groups. This is the answer <span className="pkg">evaluomeR</span> gives.</>
-    : s.avgStability > S[o].avgStability ? `${k} groups is more stable than ${o}, but less well separated.`
-    : `${k} groups works, but less well than ${o}.`
+    : stab(k) > stab(o) && sil(k) < sil(o) ? `${k} groups is more stable than ${o}, but less well separated.`
+    : sil(k) > sil(o) && stab(k) < stab(o) ? `${k} groups is better separated than ${o}, but less stable.`
+    : stab(k) <= stab(o) && sil(k) <= sil(o) && (stab(k) < stab(o) || sil(k) < sil(o)) ? `${k} groups works, but less well than ${o}.`
+    : <><span className="pkg">evaluomeR</span> picks {o} over {k}.</>
   const why = k === o
-    ? `${lead} of k ${ks[0]}–${ks[ks.length - 1]}${rival !== o ? ` (k = ${rival} is ${o === sharpest ? 'more stable' : 'better separated'})` : ''}${s.ari != null ? `, and it matches the known labels with an adjusted Rand index of ${ari(k)}` : ''}.`
+    ? `${lead} of k ${ks[0]}–${ks[ks.length - 1]}${rival}${known}.`
     : `Its combined score is ${((s.composite / S[o].composite) * 100).toFixed(0)}% of k = ${o}. Switch to known labels to see which groups get split or merged.`
 
   // Scatter
