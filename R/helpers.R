@@ -74,14 +74,6 @@ quiet <- function(x) {
   invisible(force(x))
 }
 
-isString <- function(str) {
-  if (is.character(str) & length(str) > 0) {
-    return(TRUE)
-  }
-  error=paste("Input parameter '", str, "' is not a string", sep="")
-  stop(error)
-}
-
 ## Inserts a newrow to existingDF at position r
 insertRow <- function(existingDF, newrow, r) {
   existingDF[seq(r+1,nrow(existingDF)+1),] <- existingDF[seq(r,nrow(existingDF)),]
@@ -95,17 +87,6 @@ checkKValue <- function(k) {
     error=paste("k value (",k,") is not in range [2,15]", sep="")
     stop(error)
   }
-}
-
-checkDirectory <- function(path) {
-  if (is.null(path) || !dir.exists(path)) {
-    error <- paste("Invalid path '", path, "'. Directory does not exists or it is not a directory", sep="")
-    stop(error)
-  }
-  if (!endsWith(path, "/")) {
-    path <- paste(path, "/", sep="")
-  }
-  return(path)
 }
 
 sample.range <- function(x) {diff(range(x))}
