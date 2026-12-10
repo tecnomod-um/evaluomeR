@@ -1,4 +1,4 @@
-Changes in the development version (unreleased)
+Changes in version 1.8.3 (2026-12-10)
   + The repository moved to https://github.com/tecnomod-um/evaluomeR and the
     documentation to https://tecnomod-um.github.io/evaluomeR/. Old GitHub links
     redirect; install with devtools::install_github("tecnomod-um/evaluomeR").
