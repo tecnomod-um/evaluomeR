@@ -4,6 +4,9 @@
 \name{nci60_k10}
 \alias{nci60_k10}
 \title{Dataset: NCI-60 cancer cell line metrics (k=10 partition)}
+\format{
+An object of class \code{data.frame} with 64 rows and 201 columns.
+}
 \usage{
 data("nci60_k10")
 }

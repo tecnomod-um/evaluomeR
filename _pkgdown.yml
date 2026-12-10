@@ -10,6 +10,10 @@ template:
     fg: "#0B1640"
     link-color: "#1D3FBF"
     code_font: {google: "JetBrains Mono"}
+  opengraph:
+    image:
+      src: man/figures/card.png
+      alt: "evaluomeR: stability, quality and the best number of clusters"
   includes:
     in_header: |
       <link rel="icon" type="image/svg+xml" href="https://tecnomod-um.github.io/evaluomeR/logo.svg">

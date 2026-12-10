@@ -53,28 +53,30 @@ getFormattedK <- function(k) {
 #'
 #'
 getOptimalKValue <- function(stabData, qualData, k.range=NULL) {
+  if (isCHData(qualData)) {
+    stop("getOptimalKValue needs silhouette widths: its rule compares quality with fixed ",
+         "thresholds, and the Calinski-Harabasz index has no fixed scale. ",
+         "Run qualityRange with quality_index = \"silhouette\", or compare the ",
+         "Calinski-Harabasz values across k with standardizeQualityData.")
+  }
   checkStabilityQualityData(stabData, qualData)
 
-  if (!is.null(k.range)) {
-    k.range.length = length(k.range)
-    if (k.range.length != 2) {
-      stop("k.range length must be 2")
-    }
-    k.min = k.range[1]
-    k.max = k.range[2]
-    checkKValue(k.min)
-    checkKValue(k.max)
-    if (k.max < k.min) {
-      stop("The first value of k.range cannot be greater than its second value")
-    } else if (k.min == k.max) {
-      stop("Range start point and end point are equals")
-    }
+  if (!is.null(k.range) && length(kRangeValues(k.range)) == 1) {
+    stop("Range start point and end point are equals")
   }
 
   stabDf = standardizeStabilityData(stabData, k.range)
   qualDf = standardizeQualityData(qualData, k.range)
 
   metrics = as.character(as.data.frame(assay(stabData))$Metric)
+  optimalKTable(stabDf, qualDf, metrics)
+}
+
+# The optimal k rule on its own: picks, for each metric, between the k with the
+# highest stability and the k with the highest quality.
+# stabDf, qualDf: metrics as row names, one column per k named k_<n>
+# (what standardizeStabilityData / standardizeQualityData return).
+optimalKTable <- function(stabDf, qualDf, metrics = rownames(stabDf)) {
   STABLE_CLASS = 0.75
 
   outputTable = as.data.frame(metrics)
@@ -203,6 +205,7 @@ plotMetricsClusterComparison <- function(data, k.vector1, k.vector2=NULL, seed=N
   if (is.null(seed)) {
     seed = pkg.env$seed
   }
+  localSeed(NULL) # the set.seed calls below are undone when this function exits
   if (identical(k.vector1, k.vector2)) {
     stop("k.vector1 and k.vector2 are identical")
   }
@@ -318,6 +321,13 @@ plotMetricsClusterComparison <- function(data, k.vector1, k.vector2=NULL, seed=N
   } #end for i.metr
 }
 
+# TRUE for the output of qualityRange / qualitySet with quality_index = "ch":
+# a list of data frames (Metric, CH) named "k=<n>", not an ExperimentList.
+isCHData <- function(qualData) {
+  is.list(qualData) && !is.data.frame(qualData) && length(qualData) > 0 &&
+    all(vapply(qualData, function(d) is.data.frame(d) && "CH" %in% names(d), logical(1)))
+}
+
 checkStabilityQualityData <- function(stabData, qualData) {
   stabDf = assay(stabData) # Getting first assay, which is 'stabData$stability_mean'
   lengthStabDf = length(colnames(stabDf)[-1])
@@ -350,13 +360,28 @@ checkStabilityQualityData <- function(stabData, qualData) {
 #' with metrics as row names and one column per k value, suitable as input
 #' for \code{\link{getOptimalKValue}}.
 #'
-#' @param qualData Output object from \code{\link{qualityRange}}.
+#' @param qualData Output object from \code{\link{qualityRange}}, with either
+#' quality index.
 #' @param k.range Optional two-element integer vector to subset the k range.
 #'
-#' @return A data frame with metrics as row names and k columns.
+#' @return A data frame with metrics as row names and k columns. The values are
+#' average silhouette widths, or Calinski-Harabasz indexes if \code{qualData}
+#' was computed with \code{quality_index = "ch"}.
 #'
 #' @export
 standardizeQualityData <- function(qualData, k.range=NULL) {
+  if (isCHData(qualData)) {
+    ks = as.numeric(sub("^k=", "", names(qualData)))
+    if (!is.null(k.range) && (k.range[1] < min(ks) || k.range[2] > max(ks))) {
+      stop("Input k.range [", k.range[1], ", ", k.range[2], "] is not a subset of range [",
+           min(ks), ", ", max(ks), "]")
+    }
+    keep = if (is.null(k.range)) rep(TRUE, length(ks)) else ks >= k.range[1] & ks <= k.range[2]
+    qualDf = as.data.frame(lapply(qualData[keep], function(d) d$CH))
+    colnames(qualDf) = paste0("k_", ks[keep])
+    rownames(qualDf) = qualData[[1]]$Metric
+    return(qualDf)
+  }
   lengthQuality = length(qualData)
   qualRangeStart = getFormattedK(names(qualData)[1])
   qualRangeEnd = getFormattedK(names(qualData)[lengthQuality])
@@ -459,31 +484,3 @@ standardizeStabilityData <- function(stabData, k.range=NULL) {
   stabDf <- stabDf[ order(row.names(stabDf)), ]
   return(stabDf)
 }
-
-#' @title Calculate the cluster ID from the optimal cluster per metric for each individual.
-#' annotateClustersByMetric
-#' @aliases annotateClustersByMetric
-#' @description
-#' Return a named list, where each metric name is linked to a data frame
-#' containing the evaluated individuals, their score for the specified metric,
-#' and the cluster id in which each individual is classified. This cluster
-#' assignment is performed by calculating the optimal k value by evaluome.
-#'
-#' @param df Input data frame. The first column denotes the identifier of the
-#' evaluated individuals. The remaining columns contain the metrics used to
-#' evaluate the individuals. Rows with NA values will be ignored.
-#' @param k.range Range of k values in which the optimal k will be searched
-#' @param bs Bootstrap re-sample param.
-#' @param seed Random seed to be used.
-#'
-#' @return A named list resulting from computing the optimal cluster for each
-#' metric. Each metric is a name in the named list, and its content is a
-#' data frame that includes the individuals, the value for the corresponding
-#' metric, and the cluster id in which the individual has been asigned according
-#' to the optimal cluster.
-#' @export
-#'
-#' @examples
-#' data("ontMetrics")
-#' annotated_clusters=annotateClustersByMetric(ontMetrics, k.range=c(2,3), bs=20, seed=100)
-#' annotated_clusters[['ANOnto']]

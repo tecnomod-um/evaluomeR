@@ -1,5 +1,5 @@
 
-# evaluomeR
+# evaluomeR <img src="man/figures/logo.svg" align="right" height="120" alt="evaluomeR logo" />
 
 [![Bioconductor release](https://bioconductor.org/shields/build/release/bioc/evaluomeR.svg)](https://bioconductor.org/packages/release/bioc/html/evaluomeR.html)
 [![Downloads](https://bioconductor.org/shields/downloads/release/evaluomeR.svg)](https://bioconductor.org/packages/release/bioc/html/evaluomeR.html)
