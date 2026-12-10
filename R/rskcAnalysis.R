@@ -1,3 +1,30 @@
+#' @title Calculate the cluster ID from the optimal cluster per metric for each individual.
+#' annotateClustersByMetric
+#' @aliases annotateClustersByMetric
+#' @description
+#' Return a named list, where each metric name is linked to a data frame
+#' containing the evaluated individuals, their score for the specified metric,
+#' and the cluster id in which each individual is classified. This cluster
+#' assignment is performed by calculating the optimal k value by evaluome.
+#'
+#' @param df Input data frame. The first column denotes the identifier of the
+#' evaluated individuals. The remaining columns contain the metrics used to
+#' evaluate the individuals. Rows with NA values will be ignored.
+#' @param k.range Range of k values in which the optimal k will be searched
+#' @param bs Bootstrap re-sample param.
+#' @param seed Random seed to be used.
+#'
+#' @return A named list resulting from computing the optimal cluster for each
+#' metric. Each metric is a name in the named list, and its content is a
+#' data frame that includes the individuals, the value for the corresponding
+#' metric, and the cluster id in which the individual has been asigned according
+#' to the optimal cluster.
+#' @export
+#'
+#' @examples
+#' data("ontMetrics")
+#' annotated_clusters=annotateClustersByMetric(ontMetrics, k.range=c(2,3), bs=20, seed=100)
+#' annotated_clusters[['ANOnto']]
 annotateClustersByMetric <- function(df, k.range, bs, seed){
   if (is.null(seed)) {
     seed = pkg.env$seed
@@ -169,8 +196,8 @@ getMetricsRelevancy <- function(df, k, alpha=0, L1=NULL, seed=NULL) {
 #' @param df Input data frame. The first column denotes the identifier of the
 #' evaluated individuals. The remaining columns contain the metrics used to
 #' evaluate the individuals. Rows with NA values will be ignored.
-#' @param k K value (number of clusters), only used when clustering = "kmeans" 
-#' @param clustering Clustering method to be used
+#' @param k K value (number of clusters), only used when clustering = "kmeans".
+#' @param clustering Clustering method to be used: "kmeans" (default) or "hierarchical".
 #' @param seed Random seed to be used.
 #'
 #' @return A single L1 bound on weights (the feature weights), see \code{\link{RSKC}}.
@@ -178,11 +205,8 @@ getMetricsRelevancy <- function(df, k, alpha=0, L1=NULL, seed=NULL) {
 #'
 #' @examples
 #' data("ontMetrics")
-#' K-means (default)
-#' l1_boundry = getRSKCL1Boundry(ontMetrics, k=3, clustering="kmeans", seed=100, silent=TRUE)
-#' Hierarchical
-#' l1_boundry = getRSKCL1Boundry(ontMetrics, clustering="hierarchical", seed=100)
-#' 
+#' l1_boundry = getRSKCL1Boundry(ontMetrics, k=3, seed=100)
+#'
 getRSKCL1Boundry <- function(df, k, clustering="kmeans", seed=NULL) {
   if (is.null(seed)) {
     seed = pkg.env$seed
@@ -247,7 +271,7 @@ getRSKCL1Boundry <- function(df, k, clustering="kmeans", seed=NULL) {
 #' @param L1 A single L1 bound on weights (the feature weights), see \code{\link{RSKC}}.
 #' @param max_alpha Maximum value of alpha,  iterating over seq(0, max_alpha, 0.05). Default is 0.1.
 #' @param seed Random seed to be used.
-#' @param numCores Number of cores to be used (>1 will use parallel processing)
+#' @param numCores Number of cores to be used (>1 will use parallel processing).
 #'
 #' @return Best suitable alpha.
 #' @export
@@ -305,55 +329,3 @@ getRSKCAlpha <- function(df, k, L1, max_alpha = 0.1, seed=NULL, numCores=1) {
   return (list(best_alpha_stab=as.numeric(best_run$best_alpha_stab),
                best_alpha_qual=as.numeric(best_run$best_alpha_qual)))
 }
-
-#' @title Automated Trimmed & Sparse Clustering
-#' @name ATSC
-#' @aliases ATSC
-#' @description Automated Trimmed & Sparse Clustering.
-#' This methods performs an optimal k value analysis with \code{\link{stabilityRange}}, \code{\link{qualityRange}}
-#' and \code{\link{getOptimalKValue}} evaluomeR methods.
-#' The optimal \code{k} value is used to compute estimate a \code{L1} bound and an \code{alpha} trimming portion automatically
-#' in order to perform an automatic trimmed and sparse clustering.
-#' This posibily results in the input dataset being trimmed (either by columns, determined by \code{L1} or
-#' by rows, determined by \code{alpha}).
-#' Another optimal k value analysis is then executed over the trimmed dataset, to conclude with the an optimal partition.
-#'
-#'
-#' @param data A \code{\link{SummarizedExperiment}}.
-#' The SummarizedExperiment must contain an assay with the following structure:
-#' A valid header with names. The first column of the header is the ID or name
-#' of the instance of the dataset (e.g., ontology, pathway, etc.) on which the
-#' metrics are measured.
-#' The other columns of the header contains the names of the metrics.
-#' The rows contains the measurements of the metrics for each instance in the dataset.
-#' @param k.range Concatenation of two positive integers.
-#' The first value \code{k.range[1]} is considered as the lower bound of the range,
-#' whilst the second one, \code{k.range[2]}, as the higher. Both values must be
-#' contained in [2,15] range.
-#' @param bs Positive integer. Bootstrap value to perform the resampling.
-#' @param cbi Clusterboot interface name (default: "clara"):
-#' "kmeans", "clara", "clara_pam", "hclust", "pamk", "pamk_pam", "rskc".
-#' @param max_alpha Maximum value of alpha, iterating over seq(0, max_alpha, 0.01).
-#' @param L1 A single L1 bound on weights (the feature weights), see \code{\link{RSKC}}.
-#' If NULL, it is computed automatically.
-#' @param alpha Trimming portion for RSKC, see \code{\link{RSKC}}.
-#' If NULL, it is computed automatically via \code{max_alpha}.
-#' @param gold_standard Numeric vector. A vector of clusters from a gold standard
-#' classification. Only used when \code{all_metrics = TRUE}.
-#' @param seed Positive integer. A seed for internal bootstrap.
-#' @param numCores Number of cores to be used for the alpha search (>1 will use parallel processing).
-#' @param clusteringSparsity Clustering method used to determine the L1 bound (default: "kmeans").
-#'
-#' @return A list containing:
-#' \item{stab}{A data frame containing standardized stability.}
-#' \item{qual}{A data frame containing standardized quality.}
-#' \item{optimalK}{The optimal k value representing the optimal number of clusters determined from the initial analysis.}
-#' \item{stab_ATSC}{A data frame containing standardized stability after applying ATSC.}
-#' \item{qual_ATSC}{A data frame containing standardized quality  applying ATSC.}
-#' \item{optimalK_ATSC}{The optimal k value representing the optimal number of clusters determined after applying ATSC.}
-#' \item{rskcOut}{An object returned by the RSKC function containing clustering results, including weights and trimmed observations.}
-#' \item{trimmedRows}{A vector of indices representing the rows that were trimmed from the dataset during the clustering process.}
-#' \item{trimmedColumns}{A vector of names representing the columns that were trimmed (i.e., removed) from the dataset due to zero weights.}
-#' \item{trimmedDataset}{A data frame containing the final processed dataset after trimming rows and columns.}
-#' @export
-#'

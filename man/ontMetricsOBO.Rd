@@ -4,6 +4,9 @@
 \name{ontMetricsOBO}
 \alias{ontMetricsOBO}
 \title{Dataset: Structural ontology metrics (OBO Foundry subset)}
+\format{
+An object of class \code{data.frame} with 119 rows and 20 columns.
+}
 \usage{
 data("ontMetricsOBO")
 }
