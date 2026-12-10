@@ -141,17 +141,7 @@ getPrediction = function(data, model){
 #'
 globalMetric = function(data, k.range=c(2,15), nrep=10, criterion=c("BIC", "AIC"), PCA=FALSE, seed=NULL) {
 
-  k.range.length = length(k.range)
-  if (k.range.length != 2) {
-    stop("k.range length must be 2")
-  }
-  k.min = k.range[1]
-  k.max = k.range[2]
-  checkKValue(k.min)
-  checkKValue(k.max)
-  if (k.max < k.min) {
-    stop("The first value of k.range cannot be greater than its second value")
-  }
+  kRangeValues(k.range)
   if (nrep <= 0) {
     stop("Please 'nrep' parameter should be a positive integer > 1.")
   }
