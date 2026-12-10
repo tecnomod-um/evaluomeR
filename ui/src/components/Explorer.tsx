@@ -104,11 +104,18 @@ export function Explorer({ datasets }: { datasets: Dataset[] }) {
   const S = D.kSummary, s = S[k]
   const best = Math.max(...ks.map((v) => S[v].composite))
   const ari = (v: number) => (S[v].ari ?? NaN).toFixed(2)
+  // The recommended k is the most stable k, the best separated k, or both: say which, from the scores.
+  const top = (f: (v: number) => number) => ks.reduce((a, b) => (f(b) > f(a) ? b : a))
+  const stablest = top((v) => S[v].avgStability), sharpest = top((v) => S[v].avgSilhouette)
+  const lead = o === stablest && o === sharpest ? 'Most stable under resampling and best separated'
+    : o === sharpest ? 'Best separated' : 'Most stable under resampling'
+  const rival = o === stablest ? sharpest : stablest // the k that wins the other score, if not o
   const verdict = k === o
     ? <>{k} groups. This is the answer <span className="pkg">evaluomeR</span> gives.</>
+    : s.avgStability > S[o].avgStability ? `${k} groups is more stable than ${o}, but less well separated.`
     : `${k} groups works, but less well than ${o}.`
   const why = k === o
-    ? `Most stable under resampling and best separated of k ${ks[0]}–${ks[ks.length - 1]}${s.ari != null ? `, and it matches the known labels with an adjusted Rand index of ${ari(k)}` : ''}.`
+    ? `${lead} of k ${ks[0]}–${ks[ks.length - 1]}${rival !== o ? ` (k = ${rival} is ${o === sharpest ? 'more stable' : 'better separated'})` : ''}${s.ari != null ? `, and it matches the known labels with an adjusted Rand index of ${ari(k)}` : ''}.`
     : `Its combined score is ${((s.composite / S[o].composite) * 100).toFixed(0)}% of k = ${o}. Switch to known labels to see which groups get split or merged.`
 
   // Scatter
