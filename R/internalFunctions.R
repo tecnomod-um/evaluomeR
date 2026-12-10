@@ -20,6 +20,23 @@ fAnova <- function(clusterResult, k, n) {
 
 ######################################################
 #function
+#   clusterStats(data, partition)
+#     Centers, sizes and sums of squares of a partition, named as in a
+#     kmeans result. Computed from the data, so they exist for every CBI.
+
+clusterStats <- function(data, partition) {
+  x <- as.matrix(data)
+  size <- as.vector(table(partition))
+  centers <- rowsum(x, partition) / size
+  totss <- sum(scale(x, scale = FALSE)^2)
+  tot.withinss <- sum((x - centers[as.character(partition), , drop = FALSE])^2)
+  list(centers = centers, size = size, totss = totss,
+       tot.withinss = tot.withinss, betweenss = totss - tot.withinss)
+}
+######################################################
+
+######################################################
+#function
 #   getMeasureValue(km5, measureName)
 #     Returns a measure as in km5$measureName
 
