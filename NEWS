@@ -1,4 +1,4 @@
-Changes in the development version (unreleased)
+Changes in version 1.8.4 (2026-12-10)
   + performPCA() and determineNumberOfFactors() take a 'seed' argument. Both
     draw random numbers (the bootstrap that chooses the number of components,
     and the PCA itself). The seed defaults to the package seed, so the same
