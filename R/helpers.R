@@ -95,6 +95,39 @@ sample.min <- function(x) {min(x)}
 # Convenience: extract the first assay of a SummarizedExperiment as a data frame
 assayAsDF <- function(data) as.data.frame(assay(data))
 
+# Validates a k.range (two k values in [2,15], lowest first) and returns every k in it.
+kRangeValues <- function(k.range) {
+  if (length(k.range) != 2) {
+    stop("k.range length must be 2")
+  }
+  checkKValue(k.range[1])
+  checkKValue(k.range[2])
+  if (k.range[2] < k.range[1]) {
+    stop("The first value of k.range cannot be greater than its second value")
+  }
+  k.range[1]:k.range[2]
+}
+
+# Validates a k.set (two or more k values in [2,15]) and returns it sorted.
+# oneK: name of the function to use for a single k, for the error message.
+kSetValues <- function(k.set, oneK) {
+  if (length(k.set) == 0) {
+    stop("k.set list is empty")
+  } else if (length(k.set) == 1) {
+    stop("k.set list contains only one element. For one K analysis use '", oneK, "' method")
+  }
+  k.set <- sort(k.set)
+  for (k in k.set) {
+    checkKValue(k)
+  }
+  k.set
+}
+
+# How the analysed k values read in a plot title: "[2,5]" for a range, "{2, 4}" for a set.
+kLabel <- function(ks, set=FALSE) {
+  if (set) paste0("{", paste(ks, collapse=", "), "}") else paste0("[", min(ks), ",", max(ks), "]")
+}
+
 # data: One dataframe, thus one assay
 createSE <- function(data) {
   se = SummarizedExperiment(assays = data.matrix(data),
