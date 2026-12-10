@@ -236,7 +236,7 @@ Default is `"kmeans"` for most functions and `"clara"` for ATSC.
 
 Tests use **testthat** (edition 3) and live in `tests/testthat/`, one file per
 area. `R CMD check` runs them through `tests/testthat.R`; the suite takes about
-under 10 s. From the repo root with the package installed:
+half a minute. From the repo root with the package installed:
 
 ```r
 devtools::test()                                         # whole suite
@@ -550,7 +550,7 @@ for a session. `.cursor/` is gitignored.
 ### Area-specific tests (required after code changes)
 
 See [Running Tests](#running-tests). After editing package code, run the
-test files for the area you changed (or the whole suite, under 10 s):
+test files for the area you changed (or the whole suite, about half a minute):
 
 ```r
 testthat::test_file("tests/testthat/<file>.R")
