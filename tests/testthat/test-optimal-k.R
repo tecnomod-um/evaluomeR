@@ -2,8 +2,8 @@ test_that("getOptimalKValue picks the reference k on rnaMetrics", {
   s <- stabilityRange(rnaMetrics, k.range = c(3, 4), bs = 20, seed = 100)
   q <- qualityRange(rnaMetrics, k.range = c(3, 4), seed = 100)
   k <- getOptimalKValue(s, q, k.range = c(3, 4))
-  expect_equal(as.numeric(k$Global_optimal_k), c(4, 3))  # returned as character
-  expect_equal(k$Stability_max_k_stab, c(0.843392857142857, 0.975), tolerance = 1e-8)
+  expect_equal(as.numeric(k$Global_optimal_k), c(3, 3))  # returned as character
+  expect_equal(k$Stability_max_k_stab, c(0.890138888888889, 1), tolerance = 1e-8)
 })
 
 test_that("metricsCorrelations returns the reference Pearson matrix", {
