@@ -6,6 +6,20 @@ Changes in the development version (unreleased)
     Their own results are unchanged. Steps that take no seed still draw from
     the session as before: the random forest of globalMetric(PCA = FALSE) and
     clusterbootWrapper(seed = NULL).
+  + standardizeQualityData() accepts the output of qualityRange() and
+    qualitySet() computed with quality_index = "ch" and returns the
+    Calinski-Harabasz values as a metrics x k table. It failed before.
+  + getOptimalKValue() with Calinski-Harabasz quality data now stops with a
+    message saying that its rule needs silhouette widths. Before, it reported
+    "Stability data and quality data have different k ranges".
+  + Bug fix: the F statistic in the 'cluster_anova' assay of stability(),
+    stabilityRange() and stabilitySet() was computed with the number of metrics
+    in place of the number of observations, which gave zero or negative values.
+    It is now the F of a one-way ANOVA of the metric on the clusters (with
+    all_metrics = TRUE, the same ratio over all metrics together).
+  + The 'cluster_centers', 'cluster_size', 'cluster_betweenss', 'cluster_totss',
+    'cluster_tot.withinss' and 'cluster_anova' assays are now filled for every cbi.
+    They were empty for all but "kmeans".
 
 Changes in version 1.8.3 (2026-12-10)
   + The repository moved to https://github.com/tecnomod-um/evaluomeR and the
