@@ -3,7 +3,6 @@
 export interface KSummaryEntry {
   avgStability: number
   avgSilhouette: number
-  composite: number
   ari?: number
 }
 

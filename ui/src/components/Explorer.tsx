@@ -102,14 +102,27 @@ export function Explorer({ datasets }: { datasets: Dataset[] }) {
   }
 
   const S = D.kSummary, s = S[k]
-  const best = Math.max(...ks.map((v) => S[v].composite))
   const ari = (v: number) => (S[v].ari ?? NaN).toFixed(2)
+  // Say which score the recommended k wins, from the scores (the R rule picks the most stable or the best separated k).
+  // Compared by value, so a tie counts as winning and nothing false is said about a k that only ties.
+  const stab = (v: number) => S[v].avgStability, sil = (v: number) => S[v].avgSilhouette
+  const top = (f: (v: number) => number) => ks.reduce((a, b) => (f(b) > f(a) ? b : a))
+  const oStab = stab(o) >= stab(top(stab)), oSil = sil(o) >= sil(top(sil))
+  const lead = oStab && oSil ? 'Most stable under resampling and best separated'
+    : oSil ? 'Best separated' : oStab ? 'Most stable under resampling' : "evaluomeR's pick"
+  // When it wins one score only, name the k that wins the other.
+  const rival = oSil && !oStab ? ` (k = ${top(stab)} is more stable)`
+    : oStab && !oSil ? ` (k = ${top(sil)} is better separated)` : ''
+  const known = s.ari != null ? `, with an adjusted Rand index of ${ari(k)} against the known labels` : ''
   const verdict = k === o
     ? <>{k} groups. This is the answer <span className="pkg">evaluomeR</span> gives.</>
-    : `${k} groups works, but less well than ${o}.`
+    : stab(k) > stab(o) && sil(k) < sil(o) ? `${k} groups is more stable than ${o}, but less well separated.`
+    : sil(k) > sil(o) && stab(k) < stab(o) ? `${k} groups is better separated than ${o}, but less stable.`
+    : stab(k) <= stab(o) && sil(k) <= sil(o) && (stab(k) < stab(o) || sil(k) < sil(o)) ? `${k} groups works, but less well than ${o}.`
+    : <><span className="pkg">evaluomeR</span> picks {o} over {k}.</>
   const why = k === o
-    ? `Most stable under resampling and best separated of k ${ks[0]}–${ks[ks.length - 1]}${s.ari != null ? `, and it matches the known labels with an adjusted Rand index of ${ari(k)}` : ''}.`
-    : `Its combined score is ${((s.composite / S[o].composite) * 100).toFixed(0)}% of k = ${o}. Switch to known labels to see which groups get split or merged.`
+    ? `${lead} of k ${ks[0]}–${ks[ks.length - 1]}${rival}${known}.`
+    : `Stability ${stab(k).toFixed(2)} against ${stab(o).toFixed(2)} for k = ${o}, silhouette ${sil(k).toFixed(2)} against ${sil(o).toFixed(2)}. Switch to known labels to see which groups get split or merged.`
 
   // Scatter
   const W = 640, H = small ? 640 : 400, rad = small ? 10 : 7, pad = small ? 18 : 22
@@ -222,11 +235,13 @@ export function Explorer({ datasets }: { datasets: Dataset[] }) {
                 <button key={v} role="radio" data-k={v} aria-checked={v === k} tabIndex={v === k ? 0 : -1}
                   aria-label={`k = ${v}${v === o ? ', recommended' : ''}`} onClick={() => setK(v)}>
                   <span className="nwrap"><span className="n" aria-hidden="true">{v}</span>{v === o && <span className="best" aria-hidden="true" />}</span>
-                  <span className="bar" aria-hidden="true"><i style={{ width: `${(S[v].composite / best) * 100}%` }} /></span>
+                  {[stab, sil].map((f, i) => (
+                    <span key={i} className="bar" aria-hidden="true"><i style={{ width: `${Math.max(0, f(v) / f(top(f))) * 100}%` }} /></span>
+                  ))}
                 </button>
               ))}
             </div>
-            <p className="stripcap"><span>Bar: combined score</span><span className="dot">Recommended</span></p>
+            <p className="stripcap"><span>Bars: stability, silhouette</span><span className="dot">Recommended</span></p>
           </div>
         </section>
 
