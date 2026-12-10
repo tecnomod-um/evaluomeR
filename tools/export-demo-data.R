@@ -60,42 +60,20 @@ run_export <- function(dataset_name,
     list(id = sample_ids[i], cancerType = unname(cancer_types[i]))
   })
 
-  message("stabilityRange k=", k_min, ":", k_max, " bs=", bs, " all_metrics=TRUE ...")
-  stab_range <- stabilityRange(
-    analysis_df,
-    k.range     = c(k_min, k_max),
-    bs          = bs,
-    getImages   = FALSE,
-    all_metrics = TRUE,
-    seed        = seed
-  )
-  stab_std <- standardizeStabilityData(stab_range)
-
-  message("qualityRange (silhouette) all_metrics=TRUE ...")
-  qual_range <- qualityRange(
-    analysis_df,
-    k.range     = c(k_min, k_max),
-    getImages   = FALSE,
-    all_metrics = TRUE,
-    seed        = seed
-  )
-  qual_std <- standardizeQualityData(qual_range)
-
-  message("getOptimalKValue ...")
-  opt_df <- getOptimalKValue(stab_range, qual_range)
-  global_opt_k <- as.integer(opt_df$Global_optimal_k[1])
+  message("Scoring k=", k_min, ":", k_max, " bs=", bs, " all_metrics=TRUE ...")
+  scores <- evaluomeR:::.scoreKRange(analysis_df, k.range = c(k_min, k_max), bs = bs,
+                                     all_metrics = TRUE, seed = seed)
+  stab_std <- scores$stab
+  qual_std <- scores$qual
+  global_opt_k <- as.integer(scores$optimalK$Global_optimal_k[1])
   message("Global optimal k = ", global_opt_k)
 
   # Aggregated all_metrics index (single row from evaluomeR)
   index_metrics <- intersect("all_metrics", rownames(stab_std))
   if (length(index_metrics) == 0) index_metrics <- rownames(stab_std)
 
-  clusters_list <- lapply(k_min:k_max, function(k) {
-    set.seed(seed)
-    km <- kmeans(metric_df, centers = k, nstart = 25)
-    as.integer(km$cluster)
-  })
-  names(clusters_list) <- as.character(k_min:k_max)
+  # The clusters evaluomeR scored for each k (one partition of the merged metrics).
+  clusters_list <- lapply(scores$partitions[["all_metrics"]], as.integer)
 
   message("ARI vs ground truth per k ...")
   true_int <- as.integer(as.factor(cancer_types))

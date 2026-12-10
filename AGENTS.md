@@ -377,7 +377,8 @@ Outputs:
 1. `stabilityRange(..., all_metrics=TRUE, bs=100, seed=13606)`
 2. `qualityRange(..., all_metrics=TRUE)` (silhouette)
 3. `getOptimalKValue()` → optimal k
-4. k-means cluster labels per k (full metric matrix)
+   (steps 1–3 run through the internal `.scoreKRange()`, the sequence `ATSC` also uses)
+4. Cluster labels per k: the partitions evaluomeR scored in steps 1–2
 5. ARI vs. ground-truth labels per k
 6. PCA coordinates (`prcomp`, scaled, PC1/PC2) for the scatter plot
 7. Writes only the fields the UI reads; the shape is `DemoData` in
@@ -566,9 +567,8 @@ testthat::test_file("tests/testthat/<file>.R")
 | Helpers / package-wide | `R/helpers.R`, `R/data.R`, `DESCRIPTION`, `NAMESPACE` | whole suite |
 | CI / docs only | `.github/`, `man/`, `vignettes/`, `ui/`, `tools/`, `_pkgdown.yml` | `R CMD check` + `bash tools/build-docs.sh` |
 
-**Coverage gap:** no test calls `globalMetric`,
-`annotateClustersByMetric` or `getMetricRangeByCluster`. When touching them,
-verify manually against a bundled dataset (e.g. `rnaMetrics`).
+**Coverage gap:** no test calls `globalMetric` or `getRSKCAlpha`. When touching
+them, verify manually against a bundled dataset (e.g. `rnaMetrics`).
 
 **Known drift:** `man/*.Rd` headers still say "Please edit documentation in
 R/metricsAnalysis.R" (file was split). Run `devtools::document()` to regenerate.

@@ -1,3 +1,28 @@
+# Internal: scores every k in k.range on stability and quality and picks the
+# optimal k. Shared by ATSC (before and after trimming), annotateClustersByMetric
+# and the demo export, so the sequence is written once.
+# Returns stab and qual (metrics x k tables), optimalK (the getOptimalKValue
+# table) and partitions[[metric]][["<k>"]]: the cluster labels that were scored.
+.scoreKRange <- function(data, k.range, bs, cbi="kmeans", all_metrics=FALSE,
+                         gold_standard=NULL, seed=NULL) {
+  stabRange = stabilityRange(data=data, k.range=k.range, bs=bs, cbi=cbi,
+                             all_metrics=all_metrics, gold_standard=gold_standard, seed=seed)
+  qualRange = qualityRange(data=data, k.range=k.range, cbi=cbi,
+                           all_metrics=all_metrics, seed=seed)
+  labels = as.data.frame(assay(stabRange$cluster_partition))
+  ks = k.range[1]:k.range[2]
+  partitions = lapply(seq_len(nrow(labels)), function(i) {
+    lapply(stats::setNames(ks, ks), function(k) {
+      as.numeric(strsplit(as.character(labels[i, paste0("Cluster_partition_k_", k)]), ", ")[[1]])
+    })
+  })
+  names(partitions) = labels$Metric
+  list(stab = standardizeStabilityData(stabRange, k.range = k.range),
+       qual = standardizeQualityData(qualRange, k.range = k.range),
+       optimalK = getOptimalKValue(stabRange, qualRange),
+       partitions = partitions)
+}
+
 ATSC <- function(data, k.range=c(2,15), bs=100, cbi="clara",
                  max_alpha = 0.1,
                  L1=NULL, alpha=NULL, gold_standard=NULL,
@@ -10,18 +35,9 @@ ATSC <- function(data, k.range=c(2,15), bs=100, cbi="clara",
   message(paste0("Computing optimal k value with '", cbi, "'"))
 
   data = assayAsDF(data)
-  # Stability indexes
-  stabRange = evaluomeR::stabilityRange(data=data, cbi=cbi, k=k.range, bs=bs,
-                                        all_metrics = all_metrics,
-                                        gold_standard=gold_standard, seed=seed, numCores=1)
-  stab = evaluomeR::standardizeStabilityData(stabRange, k.range = k.range)
-  # Quality indexes
-  qualRange = evaluomeR::qualityRange(data=data, cbi=cbi, k=k.range,
-                                      all_metrics = all_metrics, seed = seed, numCores=1)
-  # Optimal k analysis
-  qual = evaluomeR::standardizeQualityData(qualRange, k.range = k.range)
-  rOptimalK = evaluomeR::getOptimalKValue(stabRange, qualRange)
-  optimalK = as.numeric(rOptimalK$Global_optimal_k)
+  # Stability and quality indexes, and the optimal k from both
+  scores = .scoreKRange(data, k.range, bs, cbi, all_metrics, gold_standard, seed)
+  optimalK = as.numeric(scores$optimalK$Global_optimal_k)
   message(paste0("Optimal k: ", optimalK))
 
   # Automated Trimmed & Sparse Clustering
@@ -69,26 +85,17 @@ ATSC <- function(data, k.range=c(2,15), bs=100, cbi="clara",
 
   message("Computing optimal k value on the dataset processed by a trimmed sparse clustering method.")
   # Repeat optimal k analysis for 'data_trimmed'
-  stabRange_ATSC = evaluomeR::stabilityRange(data=data_trimmed, cbi=cbi, k=k.range, bs=bs,
-                                             all_metrics = all_metrics,
-                                             gold_standard=gold_standard, seed=seed, numCores=1)
-  stab_ATSC = evaluomeR::standardizeStabilityData(stabRange_ATSC, k.range = k.range)
-
-  qualRange_ATSC = evaluomeR::qualityRange(data=data_trimmed, cbi=cbi, k=k.range,
-                                           all_metrics = all_metrics, seed = seed, numCores=1)
-  qual_ATSC = evaluomeR::standardizeQualityData(qualRange_ATSC, k.range = k.range)
-
-  rOptimalK_ATSC = evaluomeR::getOptimalKValue(stabRange_ATSC, qualRange_ATSC)
-  optimalK_ATSC = as.numeric(rOptimalK_ATSC$Global_optimal_k)
+  scores_ATSC = .scoreKRange(data_trimmed, k.range, bs, cbi, all_metrics, gold_standard, seed)
+  optimalK_ATSC = as.numeric(scores_ATSC$optimalK$Global_optimal_k)
   message(paste0("New optimal k with ATSC: ", optimalK_ATSC))
 
 
 
   return (list(
     # Before ATSC
-    stab=stab, qual=qual, optimalK=optimalK,
+    stab=scores$stab, qual=scores$qual, optimalK=optimalK,
     # After ATSC
-    stab_ATSC=stab_ATSC, qual_ATSC=qual_ATSC, optimalK_ATSC=optimalK_ATSC,
+    stab_ATSC=scores_ATSC$stab, qual_ATSC=scores_ATSC$qual, optimalK_ATSC=optimalK_ATSC,
     # Additional parameters of interes
     rskcOut=rskcOut, trimmedRows=trimmedRows, trimmedColumns=trimmedColumns,
     trimmmedDataset=data_trimmed, L1=L1, alpha=alpha,

@@ -40,3 +40,23 @@ test_that("getMetricsRelevancy weighs only the metrics, reproducibly", {
   expect_equal(m$trimmed_cases, c(2, 3, 5, 13, 21, 41, 59, 67, 71, 73))
   expect_identical(getMetricsRelevancy(ontMetrics, k = 3, alpha = 0.1, seed = 100)$relevancy, m$relevancy)
 })
+
+test_that("annotateClustersByMetric gives each sample its cluster at the optimal k", {
+  scores <- .scoreKRange(rnaMetrics, k.range = c(2, 4), bs = 10, seed = 100)
+  expect_equal(dim(scores$stab), c(2, 3))
+  expect_named(scores$partitions$RIN, c("2", "3", "4"))
+
+  a <- annotateClustersByMetric(rnaMetrics, k.range = c(2, 4), bs = 10, seed = 100)
+  expect_named(a, c("RIN", "DegFact"))
+  k <- scores$optimalK$Global_optimal_k[scores$optimalK$Metric == "RIN"]
+  ids <- df_of(rnaMetrics)[[1]] # the first column identifies the samples
+  expect_equal(a$RIN$cluster[match(ids, a$RIN[[1]])], scores$partitions$RIN[[k]])
+})
+
+test_that("getMetricRangeByCluster gives the reference ranges on rnaMetrics", {
+  r <- getMetricRangeByCluster(rnaMetrics, k.range = c(2, 4), bs = 10, seed = 100)
+  expect_equal(r$min_value[r$metric == "RIN"], c(2.5, 5.5, 7.3))
+  expect_equal(r$max_value[r$metric == "RIN"], c(4.7, 6.4, 9.0))
+  expect_equal(r$min_value[r$metric == "DegFact"], c(22.3, 4.8, 11.6))
+  expect_equal(r$max_value[r$metric == "DegFact"], c(30.5, 6.9, 16.6))
+})
