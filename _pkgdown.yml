@@ -1,4 +1,4 @@
-url: https://neobernad.github.io/evaluomeR/
+url: https://tecnomod-um.github.io/evaluomeR/
 
 template:
   bootstrap: 5
@@ -12,7 +12,7 @@ template:
     code_font: {google: "JetBrains Mono"}
   includes:
     in_header: |
-      <link rel="icon" type="image/svg+xml" href="https://neobernad.github.io/evaluomeR/logo.svg">
+      <link rel="icon" type="image/svg+xml" href="https://tecnomod-um.github.io/evaluomeR/logo.svg">
 
 home:
   title: "evaluomeR — Evaluate Bioinformatics Metrics"

@@ -204,8 +204,8 @@ export function Explorer({ datasets }: { datasets: Dataset[] }) {
             </div>
           </div>
           <nav aria-label="Project">
-            <a className="hide-sm" href="https://neobernad.github.io/evaluomeR/">Documentation</a>
-            <a className="hide-sm" href="https://github.com/neobernad/evaluomeR">GitHub</a>
+            <a className="hide-sm" href="https://tecnomod-um.github.io/evaluomeR/">Documentation</a>
+            <a className="hide-sm" href="https://github.com/tecnomod-um/evaluomeR">GitHub</a>
             <a href="#run">Install</a>
           </nav>
         </header>

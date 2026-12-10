@@ -27,13 +27,13 @@ metrics.
 BiocManager::install("evaluomeR")
 
 # GitHub (development)
-devtools::install_github("neobernad/evaluomeR")
+devtools::install_github("tecnomod-um/evaluomeR")
 ```
 
 - Requires R >= 3.6
 - License: GPL-3
-- Bug reports: https://github.com/neobernad/evaluomeR/issues
-- Docs site: https://neobernad.github.io/evaluomeR/
+- Bug reports: https://github.com/tecnomod-um/evaluomeR/issues
+- Docs site: https://tecnomod-um.github.io/evaluomeR/
 
 ---
 
@@ -281,10 +281,10 @@ Triggered on push to `main`, `master`, or `develop` (build validation on all;
 **deploy to GitHub Pages only on `main`/`master`**).
 
 Builds the documentation site with `pkgdown::build_site_github_pages()` and
-deploys to GitHub Pages at `https://neobernad.github.io/evaluomeR/`.
+deploys to GitHub Pages at `https://tecnomod-um.github.io/evaluomeR/`.
 
 The workflow also exports demo JSON, builds the React SPA from `ui/`, and
-deploys it at `https://neobernad.github.io/evaluomeR/app/`.
+deploys it at `https://tecnomod-um.github.io/evaluomeR/app/`.
 
 ---
 
@@ -294,7 +294,7 @@ A static React playground hosted alongside pkgdown on GitHub Pages.
 
 | Item | Detail |
 |------|--------|
-| **Live URL** | https://neobernad.github.io/evaluomeR/app/ |
+| **Live URL** | https://tecnomod-um.github.io/evaluomeR/app/ |
 | **Stack** | Vite, React, TypeScript, GSAP (intro animation), plain CSS (`ui/src/index.css`) |
 | **Source** | `ui/src/` |
 | **Precomputed data** | `ui/src/data/nci60.json`, `ui/src/data/golub.json` |

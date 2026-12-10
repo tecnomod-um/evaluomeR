@@ -4,20 +4,20 @@
 [![Bioconductor release](https://bioconductor.org/shields/build/release/bioc/evaluomeR.svg)](https://bioconductor.org/packages/release/bioc/html/evaluomeR.html)
 [![Downloads](https://bioconductor.org/shields/downloads/release/evaluomeR.svg)](https://bioconductor.org/packages/release/bioc/html/evaluomeR.html)
 [![Years in Bioconductor](https://bioconductor.org/shields/years-in-bioc/evaluomeR.svg)](https://bioconductor.org/packages/release/bioc/html/evaluomeR.html)
-[![R-CMD-check](https://github.com/neobernad/evaluomeR/actions/workflows/test.yaml/badge.svg?branch=master)](https://github.com/neobernad/evaluomeR/actions/workflows/test.yaml)
-[![pkgdown](https://github.com/neobernad/evaluomeR/actions/workflows/pkgdown.yaml/badge.svg?branch=master)](https://github.com/neobernad/evaluomeR/actions/workflows/pkgdown.yaml)
+[![R-CMD-check](https://github.com/tecnomod-um/evaluomeR/actions/workflows/test.yaml/badge.svg?branch=master)](https://github.com/tecnomod-um/evaluomeR/actions/workflows/test.yaml)
+[![pkgdown](https://github.com/tecnomod-um/evaluomeR/actions/workflows/pkgdown.yaml/badge.svg?branch=master)](https://github.com/tecnomod-um/evaluomeR/actions/workflows/pkgdown.yaml)
 [![License: GPL-3](https://img.shields.io/badge/license-GPL--3-blue)](LICENSE)
 [![R >= 3.6](https://img.shields.io/badge/R-%3E%3D3.6-276DC2?logo=r&logoColor=white)](https://cran.r-project.org/)
-[![GitHub release](https://img.shields.io/github/v/release/neobernad/evaluomeR?sort=semver)](https://github.com/neobernad/evaluomeR/releases)
-[![Live demo](https://img.shields.io/badge/demo-live-4ade80?logo=react&logoColor=white)](https://neobernad.github.io/evaluomeR/app/)
+[![GitHub release](https://img.shields.io/github/v/release/tecnomod-um/evaluomeR?sort=semver)](https://github.com/tecnomod-um/evaluomeR/releases)
+[![Live demo](https://img.shields.io/badge/demo-live-4ade80?logo=react&logoColor=white)](https://tecnomod-um.github.io/evaluomeR/app/)
 
 The **evaluomeR** package permits to evaluate the reliability of bioinformatic metrics by analysing
 the stability and goodness of the classifications of such metrics. The method takes the measurements of 
 the metrics for the dataset and evaluates the reliability of the metrics according to the 
 following analyses: Correlations, Stability and Goodness of classifications.
 
-- **Documentation:** [neobernad.github.io/evaluomeR](https://neobernad.github.io/evaluomeR/)
-- **Interactive demo:** [neobernad.github.io/evaluomeR/app](https://neobernad.github.io/evaluomeR/app/)
+- **Documentation:** [tecnomod-um.github.io/evaluomeR](https://tecnomod-um.github.io/evaluomeR/)
+- **Interactive demo:** [tecnomod-um.github.io/evaluomeR/app](https://tecnomod-um.github.io/evaluomeR/app/)
 
 # Installation
 
@@ -28,8 +28,8 @@ The recommended way to use **evaluomeR** is via Docker — see [tools/DOCKER.md]
 To install the latest development version from GitHub:
 
 ```bash
-devtools::install_github("neobernad/evaluomeR") # Latest commit
-devtools::install_github("neobernad/evaluomeR@v1.7.9") # Latest release
+devtools::install_github("tecnomod-um/evaluomeR") # Latest commit
+devtools::install_github("tecnomod-um/evaluomeR@v1.7.9") # Latest release
 ```
 
 # Documentation

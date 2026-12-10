@@ -1,6 +1,6 @@
 FROM rocker/r-ver:latest
 
-LABEL org.opencontainers.image.source="https://github.com/neobernad/evaluomeR"
+LABEL org.opencontainers.image.source="https://github.com/tecnomod-um/evaluomeR"
 LABEL org.opencontainers.image.description="evaluomeR — evaluation of bioinformatics metrics (built from source)"
 
 ENV DEBIAN_FRONTEND=noninteractive
