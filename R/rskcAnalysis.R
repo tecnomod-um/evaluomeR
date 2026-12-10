@@ -6,35 +6,18 @@ annotateClustersByMetric <- function(df, k.range, bs, seed){
   # Create a dataframe by removing NAs from the original data.
   df_clean = na.omit(df)
 
-  # Compute stability, quality and the optimal k value from evaluome
-  stabilityData <- stabilityRange(data=df_clean, k.range=k.range,
-                                  bs=bs, getImages = FALSE, seed=seed)
-
-  qualityData <- qualityRange(data=df_clean, k.range=k.range,
-                              getImages = FALSE, seed=seed)
-
-  kOptTable <- getOptimalKValue(stabilityData, qualityData)
-
-  # Get the clusters obtained by evaluome for each k, together with
-  # the optimal k
-  clusters = as.data.frame(assay(stabilityData$cluster_partition))
-  clusters$optimal_k = kOptTable$Global_optimal_k
+  # Stability, quality, the optimal k of each metric and the clusters for every k
+  scores <- .scoreKRange(df_clean, k.range, bs, seed=seed)
 
   # Compose the results
   # For each metric, get the optimal k, get the clusters formed by using
   # that optimal k, include this information in a dataframe
   result_list = list()
 
-  for (i in 1:nrow(clusters)){
-    metric = as.character(clusters$Metric[i])
-    # Get the optimal k
-    optimal_k = clusters$optimal_k[i]
-
-    # Get the clusters formed by using the optimal k as a vector of integers
-    optimal_cluster = dplyr::select(clusters, dplyr::contains(as.character(optimal_k)))
-    optimal_cluster = optimal_cluster[i,1]
-    optimal_cluster = as.character(optimal_cluster)
-    optimal_cluster = as.numeric(strsplit(optimal_cluster, ", ")[[1]])
+  for (i in seq_len(nrow(scores$optimalK))) {
+    metric = as.character(scores$optimalK$Metric[i])
+    optimal_k = scores$optimalK$Global_optimal_k[i]
+    optimal_cluster = scores$partitions[[metric]][[as.character(optimal_k)]]
 
     # Create a dataframe including the individual id, the concerning metric
     # and the cluster id in which the individual is classfied.
@@ -249,6 +232,30 @@ getRSKCL1Boundry <- function(df, k, clustering="kmeans", seed=NULL) {
 #' data("ontMetrics")
 #' alpha = getRSKCAlpha(ontMetrics, k=3, L1=2, seed=100)
 #'
+# Internal: stability and quality of the RSKC clustering with the i-th alpha.
+# Run for each alpha by mapMetrics (serially or on parallel workers).
+.rskcAlphaRun <- function(i, alpha_values, df, k, L1, seed) {
+  alpha = alpha_values[i]
+  message(paste0("Running stability and quality indexes with alpha=",
+                 alpha," k=",k, " L1=", L1))
+  invisible(suppressMessages({
+    stab = stability(data=df, k=k,
+                     bs=100, seed=seed,
+                     all_metrics=TRUE,
+                     cbi="rskc", L1=L1, alpha=alpha)
+    stab_table = standardizeStabilityData(stab)
+
+    qual = quality(data=df, k=k,
+                   seed=seed,
+                   all_metrics=TRUE,
+                   cbi="rskc", L1=L1, alpha=alpha)
+    qual_table = standardizeQualityData(qual)
+  }))
+  structure(list(stab = stab_table, mean_stab = mean(as.double(stab_table)),
+                 qual = qual_table, mean_qual = mean(as.double(qual_table)),
+                 alpha = alpha), class = "rskc_run")
+}
+
 getRSKCAlpha <- function(df, k, L1, max_alpha = 0.1, seed=NULL, numCores=1) {
   if (is.null(seed)) {
     seed = pkg.env$seed
@@ -256,14 +263,6 @@ getRSKCAlpha <- function(df, k, L1, max_alpha = 0.1, seed=NULL, numCores=1) {
 
   df <- assayAsDF(df)
 
-  # Helper structures
-  ## Structure to keep track of stability and qualit of each RSKC run.
-  rskc_run <- function(stab, qual, alpha) {
-    structure(list(stab = stab, mean_stab = mean(as.double(stab)),
-                   qual = qual, mean_qual = mean(as.double(qual)),
-                   alpha = alpha), class = "rskc_run")
-  }
-  run_list = list()
   ## Getting best RSKC run according to stabilities and qualities
   best_stab = -Inf
   best_qual = -Inf
@@ -290,71 +289,8 @@ getRSKCAlpha <- function(df, k, L1, max_alpha = 0.1, seed=NULL, numCores=1) {
   }
   
   alpha_values = seq(0, max_alpha, 0.01)
-  num_alphas = length(alpha_values)
-  
-  if(numCores>1){
-    # The maximum parallel processes equals the number of alpha values to evaluate
-    if(numCores > num_alphas){
-      numCores <- num_alphas;
-    }
-    
-    message("Number of cores in parallelization: ", numCores)
-    cl <- makeCluster(numCores)
-    on.exit(stopCluster(cl), add = TRUE)
-    # Export variables from the current environment to the cluster
-    clusterExport(cl, c("df", "k", "L1", "seed"), envir=environment())
-    
-    # Cargamos el paquete de evaluomeR
-    clusterEvalQ(cl, {
-      library(evaluomeR)
-      library(RSKC)
-    })
-    run_list <- parLapply(cl, alpha_values, function(alpha){
-      message(paste0("Running stability and quality indexes with alpha=",
-                     alpha," k=",k, " L1=", L1))
-      invisible(suppressMessages({
-        stab = stability(data=df, k=k,
-                         bs=100, seed=seed,
-                         all_metrics=TRUE,
-                         cbi="rskc", L1=L1, alpha=alpha)
-        stab_table = standardizeStabilityData(stab)
-        
-        qual = quality(data=df, k=k,
-                       seed=seed,
-                       all_metrics=TRUE,
-                       cbi="rskc", L1=L1, alpha=alpha)
-        qual_table = standardizeQualityData(qual)
-      }))
-      
-      # Evitamos exportar funciones a los procesos paralelos para reducir overhead
-      return(structure(list(stab = stab_table, mean_stab = mean(as.double(stab_table)),
-                     qual = qual_table, mean_qual = mean(as.double(qual_table)),
-                     alpha = alpha), class = "rskc_run"))
-    })
-  }else{
-    
-    index = 1
-    for (alpha in alpha_values) {
-      message(paste0("Running stability and quality indexes with alpha=",
-                     alpha," k=",k, " L1=", L1))
-      invisible(suppressMessages({
-        stab = stability(data=df, k=k,
-                         bs=100, seed=seed,
-                         all_metrics=TRUE,
-                         cbi="rskc", L1=L1, alpha=alpha)
-        stab_table = standardizeStabilityData(stab)
-  
-        qual = quality(data=df, k=k,
-                       seed=seed,
-                       all_metrics=TRUE,
-                       cbi="rskc", L1=L1, alpha=alpha)
-        qual_table = standardizeQualityData(qual)
-      }))
-  
-      run_list[[index]] <- rskc_run(stab = stab_table, qual = qual_table, alpha=alpha)
-      index = index + 1
-    }
-  }
+  run_list = mapMetrics(length(alpha_values), .rskcAlphaRun,
+                        list(alpha_values, df, k, L1, seed), numCores)
 
   best_run = getBestRun(run_list)
   message(paste0("Highest stability found when alpha=", best_run$best_alpha_stab," (", best_run$best_stab,")"))
