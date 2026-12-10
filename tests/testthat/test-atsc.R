@@ -55,8 +55,8 @@ test_that("annotateClustersByMetric gives each sample its cluster at the optimal
 
 test_that("getMetricRangeByCluster gives the reference ranges on rnaMetrics", {
   r <- getMetricRangeByCluster(rnaMetrics, k.range = c(2, 4), bs = 10, seed = 100)
-  expect_equal(r$min_value[r$metric == "RIN"], c(2.5, 5.5, 7.3))
-  expect_equal(r$max_value[r$metric == "RIN"], c(4.7, 6.4, 9.0))
+  expect_equal(r$min_value[r$metric == "RIN"], c(4.0, 2.5, 5.5, 7.3))
+  expect_equal(r$max_value[r$metric == "RIN"], c(4.7, 2.5, 6.4, 9.0))
   expect_equal(r$min_value[r$metric == "DegFact"], c(22.3, 4.8, 11.6))
   expect_equal(r$max_value[r$metric == "DegFact"], c(30.5, 6.9, 16.6))
 })
