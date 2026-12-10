@@ -55,20 +55,18 @@
         km5$cluster <- raw
         km5$jac     <- raw$bootmean
         km5$bspart  <- raw$partition
+        # From the data and the partition, so every CBI gets them, not only kmeans.
+        stats       <- clusterStats(data_to_cluster, raw$partition)
         km5$csv     <- list(
           cluster_partition    = raw$partition,
           cluster_mean         = raw$bootmean,
-          cluster_centers      = raw$result$result$centers,
-          cluster_size         = raw$result$result$size,
-          cluster_betweenss    = raw$result$result$betweenss,
-          cluster_totss        = raw$result$result$totss,
-          cluster_tot.withinss = raw$result$result$tot.withinss,
-          cluster_anova        = fAnova(raw$result$result, j.k, num.metrics)
+          cluster_centers      = stats$centers,
+          cluster_size         = stats$size,
+          cluster_betweenss    = stats$betweenss,
+          cluster_totss        = stats$totss,
+          cluster_tot.withinss = stats$tot.withinss,
+          cluster_anova        = fAnova(stats, j.k, NROW(data_to_cluster))
         )
-        km5$centr <- raw$result$result$centers
-        for (km5.i in seq_along(km5$centr)) {
-          km5$means[which(km5$bspart == km5.i)] <- km5$centr[km5.i]
-        }
       }
     } else {
       message("\tWarning: Could not process data for k = ", j.k)

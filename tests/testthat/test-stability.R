@@ -44,6 +44,20 @@ test_that("every supported CBI gives its reference stability", {
   expect_true(all(names(expected) %in% evaluomeRSupportedCBI()))
 })
 
+test_that("cluster statistics are filled for every CBI and F is a one-way ANOVA", {
+  rin <- as.numeric(df_of(rnaMetrics)$RIN)
+  cell <- function(se, col) as.numeric(strsplit(df_of(se)[df_of(se)$Metric == "RIN", col], ", ")[[1]])
+  for (cbi in c("kmeans", "clara", "hclust", "pamk")) {
+    s <- stability(rnaMetrics, cbi = cbi, k = 3, bs = 5, seed = 13606)
+    part <- cell(s$cluster_partition, "Cluster_partition_k_3")
+    expect_equal(cell(s$cluster_size, "Cluster_size_k_3"), as.vector(table(part)), label = cbi)
+    expect_equal(cell(s$cluster_centers, "Cluster_centers_k_3"), as.vector(tapply(rin, part, mean)),
+                 tolerance = 1e-8, label = cbi)
+    expect_equal(cell(s$cluster_anova, "Cluster_anova_k_3"), anova(lm(rin ~ factor(part)))$`F value`[1],
+                 tolerance = 1e-8, label = cbi)
+  }
+})
+
 test_that("a gold standard gives ARI per k on golub", {
   gs <- as.numeric(factor(golub$Class, levels = c("B", "T", "M")))
   clean <- cleanDataset(golub, correlation_threshold = 1)$dataset
